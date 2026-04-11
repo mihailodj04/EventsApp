@@ -18,12 +18,14 @@
         android:textColor="#FFFFFF"
         android:background="#6200EE"
         android:paddingStart="25dp"
+        android:paddingEnd="25dp"
         android:padding="18dp"/>
     <Space
         android:layout_width="match_parent"
         android:layout_height="10dp"/>
 
     <LinearLayout
+        android:id="@+id/startButtonsLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal">
@@ -44,4 +46,9 @@
             android:backgroundTint="@color/purple"
             android:textColor="@color/white"/>
     </LinearLayout>
+    <FrameLayout
+        android:id="@+id/fragmentContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
 </LinearLayout>
