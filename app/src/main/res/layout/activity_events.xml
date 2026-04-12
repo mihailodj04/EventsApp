@@ -6,11 +6,83 @@
     android:gravity="center">
 
 
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="45dp"
+        android:background="@color/purple_dark"/>
+
     <TextView
-        android:id="@+id/tvWelcome"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/events_welcome"
-        android:textSize="22sp"/>
+        android:text="@string/app_name"
+        android:textSize="20sp"
+        android:textColor="#FFFFFF"
+        android:background="#6200EE"
+        android:paddingStart="25dp"
+        android:paddingEnd="25dp"
+        android:padding="18dp"/>
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="10dp"/>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:gravity="center">
+
+        <TextView
+            android:id="@+id/tvWelcome"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/welcome"
+            android:textSize="28sp"
+            android:textStyle="bold"/>
+
+        <TextView
+            android:id="@+id/tvUsername"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textAlignment="center"
+            android:textSize="20sp"/>
+        <FrameLayout
+            android:id="@+id/eventsFragmentContainer"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"/>
+
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/bottomNavLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+        <Button
+            android:id="@+id/btnEvents"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:backgroundTint="@color/purple"
+            android:text="@string/events"
+            android:textColor="@color/white"/>
+        <Button
+            android:id="@+id/btnMyEvents"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:backgroundTint="@color/purple"
+            android:text="@string/my_events"
+            android:textColor="@color/white"/>
+        <Button
+            android:id="@+id/btnFriends"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:enabled="false"
+            android:text="@string/friends"/>
+
+    </LinearLayout>
 
 </LinearLayout>

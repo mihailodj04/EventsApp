@@ -12,13 +12,14 @@ public class EventsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_events);
         TextView tvWelcome = findViewById(R.id.tvWelcome);
+        TextView tvUsername = findViewById(R.id.tvUsername);
         Bundle bundle = getIntent().getExtras();
         if(bundle != null){
             String username = bundle.getString("username");
             String email = bundle.getString("email");
 
             if(username != null){
-                tvWelcome.setText(getString(R.string.welcome_message,username));
+                tvUsername.setText(username);
             }
 
         }

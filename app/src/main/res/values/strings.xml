@@ -10,7 +10,12 @@
     <string name="password_label">Password</string>
     <string name="email_label">Email</string>
     <string name="events_welcome">Welcome</string>
-    <string name="welcome_message">Welcome,%1$s</string>
+    <string name="welcome">Welcome</string>
+    <string name="events">Events</string>
+    <string name="my_events">My Events</string>
+    <string name="friends">Friends</string>
+    <string name="no_upcoming_events">No upcoming events</string>
+
 
 
 </resources>
