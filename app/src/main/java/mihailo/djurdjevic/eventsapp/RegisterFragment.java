@@ -1,6 +1,11 @@
 package mihailo.djurdjevic.eventsapp;
 
 import android.os.Bundle;
+import android.content.Intent;
+import android.text.TextUtils;
+import android.widget.Button;
+import android.widget.EditText;
+import  android.widget.Toast;
 
 import androidx.fragment.app.Fragment;
 
@@ -18,7 +23,30 @@ public class RegisterFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_register, container, false);
+        View view = inflater.inflate(R.layout.fragment_register,container,false);
+
+        EditText etRegisterUsername = view.findViewById(R.id.etRegisterUsername);
+        EditText etRegisterEmail = view.findViewById(R.id.etRegisterEmail);
+        EditText etRegisterPassword = view.findViewById(R.id.etRegisterPassword);
+        Button btnRegister = view.findViewById(R.id.btnRegister);
+
+        btnRegister.setOnClickListener(v->{
+            String username = etRegisterUsername.getText().toString().trim();
+            String email = etRegisterEmail.getText().toString().trim();
+            String password = etRegisterPassword.getText().toString().trim();
+
+            if(TextUtils.isEmpty(username)||TextUtils.isEmpty(email)||TextUtils.isEmpty(password)){
+                Toast.makeText(getActivity(),"Popunite sva polja",Toast.LENGTH_SHORT).show();
+                return;
+            }
+            Intent intent = new Intent(getActivity(), EventsActivity.class);
+            Bundle bundle = new Bundle();
+            bundle.putString("username",username);
+            bundle.putString("email",email);
+            intent.putExtras(bundle);
+            startActivity(intent);
+        });
+
+        return view;
     }
 }

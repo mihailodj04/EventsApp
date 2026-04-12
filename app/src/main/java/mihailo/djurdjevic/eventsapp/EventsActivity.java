@@ -15,7 +15,11 @@ public class EventsActivity extends AppCompatActivity {
         Bundle bundle = getIntent().getExtras();
         if(bundle != null){
             String username = bundle.getString("username");
-            tvWelcome.setText(getString(R.string.welcome_message,username));
+            String email = bundle.getString("email");
+
+            if(username != null){
+                tvWelcome.setText(getString(R.string.welcome_message,username));
+            }
 
         }
     }
