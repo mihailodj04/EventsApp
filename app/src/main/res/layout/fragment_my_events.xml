@@ -5,10 +5,36 @@
     android:gravity="center"
     android:orientation="vertical">
 
-    <TextView
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+
+        <Button
+            android:id="@+id/btnInterestedEvents"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/interested_events"
+            android:textColor="@color/white"
+            android:backgroundTint="@color/purple"/>
+        <Button
+            android:id="@+id/btnAttendingEvents"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/attending_events"
+            android:textColor="@color/white"
+            android:backgroundTint="@color/purple"/>
+
+    </LinearLayout>
+    <Button
+        android:id="@+id/btnMyProfile"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/my_events"
-        android:textSize="20sp"/>
+        android:text="@string/my_profile"
+        android:layout_marginTop="10dp"
+        android:textColor="@color/white"
+        android:backgroundTint="@color/purple"/>
 
 </LinearLayout>
