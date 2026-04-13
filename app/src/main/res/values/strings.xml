@@ -18,5 +18,6 @@
     <string name="interested_events">Interested Events</string>
     <string name="attending_events">Attending Events</string>
     <string name="my_profile">My Profile</string>
-
+    <string name="password">PASSWORD</string>
+    <string name="end_session">END SESSION</string>
 </resources>

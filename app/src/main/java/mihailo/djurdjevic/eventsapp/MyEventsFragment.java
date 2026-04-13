@@ -33,7 +33,17 @@ public class MyEventsFragment extends Fragment {
         });
         btnProfile.setOnClickListener(v-> {
             Intent intent = new Intent(getActivity(),ProfileActivity.class);
+                    Bundle args = getArguments();
+                    if(args != null){
+                        String username = args.getString("username");
+                        String email = args.getString("email");
+                        Bundle bundle = new Bundle();
+                        bundle.putString("username",username);
+                        bundle.putString("email",email);
+                        intent.putExtras(bundle);
+                    }
                     startActivity(intent);
+
         } );
 
         return view;

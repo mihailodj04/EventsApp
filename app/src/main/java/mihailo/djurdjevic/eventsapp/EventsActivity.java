@@ -8,6 +8,9 @@ import androidx.appcompat.app.AppCompatActivity;
 
 public class EventsActivity extends AppCompatActivity {
 
+    private String username;
+    private String email;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -19,8 +22,8 @@ public class EventsActivity extends AppCompatActivity {
 
         Bundle bundle = getIntent().getExtras();
         if(bundle != null){
-            String username = bundle.getString("username");
-            String email = bundle.getString("email");
+            username = bundle.getString("username");
+            email = bundle.getString("email");
 
             if(username != null){
                 tvUsername.setText(username);
@@ -29,7 +32,15 @@ public class EventsActivity extends AppCompatActivity {
         }
         getSupportFragmentManager().beginTransaction().replace(R.id.eventsFragmentContainer,new EventsFragment()).commit();
         btnEvents.setOnClickListener(v->getSupportFragmentManager().beginTransaction().replace(R.id.eventsFragmentContainer,new EventsFragment()).commit());
-        btnMyEvents.setOnClickListener(v->getSupportFragmentManager().beginTransaction().replace(R.id.eventsFragmentContainer,new MyEventsFragment()).commit());
+        btnMyEvents.setOnClickListener(v->{
+            MyEventsFragment myEventsFragment = new MyEventsFragment();
+            Bundle fragmentBundle = new Bundle();
+            fragmentBundle.putString("username",username);
+            fragmentBundle.putString("email",email);
+            myEventsFragment.setArguments(fragmentBundle);
+            getSupportFragmentManager().beginTransaction().replace(R.id.eventsFragmentContainer,myEventsFragment).commit();
+
+        });
 
     }
 }
