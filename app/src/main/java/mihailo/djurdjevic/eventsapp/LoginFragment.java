@@ -31,7 +31,7 @@ public class LoginFragment extends Fragment {
             String username = etLoginUsername.getText().toString().trim();
             String password = etLoginPassword.getText().toString().trim();
             if(TextUtils.isEmpty(username)||TextUtils.isEmpty(password)){
-                Toast.makeText(getActivity(),"Popunite sva polja", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getActivity(),"Please fill in all fields", Toast.LENGTH_SHORT).show();
                 return;
             }
             if(username.equals("admin")&&password.equals("admin")){
@@ -41,7 +41,7 @@ public class LoginFragment extends Fragment {
                 intent.putExtras(bundle);
                 startActivity(intent);
             }else{
-                Toast.makeText(getActivity(),"Pogresan username ili password",Toast.LENGTH_SHORT).show();
+                Toast.makeText(getActivity(),"Invalid username or password",Toast.LENGTH_SHORT).show();
             }
         });
         // Inflate the layout for this fragment

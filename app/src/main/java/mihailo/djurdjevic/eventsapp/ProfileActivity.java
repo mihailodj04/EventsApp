@@ -4,11 +4,9 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
-import androidx.activity.EdgeToEdge;
+
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+
 public class ProfileActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -17,16 +15,16 @@ public class ProfileActivity extends AppCompatActivity {
         TextView tvProfileUsername = findViewById(R.id.tvProfileUsername);
         TextView tvProfileEmail = findViewById(R.id.tvProfileEmail);
         Button btnPassword = findViewById(R.id.btnPassword);
-        Button btnEndSessin = findViewById(R.id.btnEndSession);
+        Button btnEndSession = findViewById(R.id.btnEndSession);
         Bundle bundle = getIntent().getExtras();
         if(bundle != null){
             String username = bundle.getString("username");
             String email = bundle.getString("email");
             if(username != null){
-                tvProfileUsername.setText("Username: "+ username);
+                tvProfileUsername.setText(username);
             }
             if(email!=null){
-                tvProfileEmail.setText("Email: "+ email);
+                tvProfileEmail.setText(email);
 
             }
         }
@@ -34,7 +32,7 @@ public class ProfileActivity extends AppCompatActivity {
             Intent intent = new Intent(ProfileActivity.this,PasswordActivity.class);
             startActivity(intent);
         });
-        btnEndSessin.setOnClickListener(v->{
+        btnEndSession.setOnClickListener(v->{
             Intent intent = new Intent(ProfileActivity.this,LoginActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);

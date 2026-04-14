@@ -15,7 +15,8 @@
             android:layout_weight="1"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:text="@string/username_label"/>
+            android:text="@string/username_label" />
+
         <EditText
             android:id="@+id/etRegisterUsername"
             android:layout_width="0dp"
@@ -24,33 +25,34 @@
             android:hint="@string/username_hint"
             android:inputType="text"
             android:autofillHints="username" />
-
     </LinearLayout>
+
     <LinearLayout
-        android:layout_height="wrap_content"
         android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="horizontal">
 
         <TextView
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-        android:layout_weight="1"
-        android:text="@string/email_label"/>
+            android:text="@string/email_label" />
+
         <EditText
             android:id="@+id/etRegisterEmail"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="48dp"
             android:layout_weight="1"
             android:hint="@string/email_hint"
             android:inputType="textEmailAddress"
-            android:autofillHints="emailAddress"/>
+            android:autofillHints="emailAddress" />
     </LinearLayout>
 
     <LinearLayout
-        android:layout_height="wrap_content"
         android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="horizontal">
 
         <TextView
@@ -59,17 +61,18 @@
             android:layout_weight="1"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:text="@string/password_label"/>
+            android:text="@string/password_label" />
+
         <EditText
             android:id="@+id/etRegisterPassword"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="48dp"
             android:layout_weight="1"
             android:hint="@string/password_hint"
             android:inputType="textPassword"
-            android:autofillHints="password"/>
-
+            android:autofillHints="password" />
     </LinearLayout>
+
     <Button
         android:id="@+id/btnRegister"
         android:layout_width="wrap_content"
@@ -77,6 +80,6 @@
         android:layout_gravity="center"
         android:text="@string/register"
         android:textColor="@color/white"
-        android:backgroundTint="@color/purple"/>
+        android:backgroundTint="@color/purple" />
 
 </LinearLayout>

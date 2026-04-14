@@ -36,7 +36,7 @@ public class RegisterFragment extends Fragment {
             String password = etRegisterPassword.getText().toString().trim();
 
             if(TextUtils.isEmpty(username)||TextUtils.isEmpty(email)||TextUtils.isEmpty(password)){
-                Toast.makeText(getActivity(),"Popunite sva polja",Toast.LENGTH_SHORT).show();
+                Toast.makeText(getActivity(),"Please fill in all fields",Toast.LENGTH_SHORT).show();
                 return;
             }
             Intent intent = new Intent(getActivity(), EventsActivity.class);

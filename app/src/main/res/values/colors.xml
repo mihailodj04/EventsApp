@@ -4,4 +4,5 @@
     <color name="white">#FFFFFFFF</color>
     <color name="purple">#6200EE</color>
     <color name="purple_dark">#3700B3</color>
+    <color name="blue_light">#FF00BCD4</color>
 </resources>

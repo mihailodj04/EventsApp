@@ -6,11 +6,8 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+
 
 public class PasswordActivity extends AppCompatActivity {
 
@@ -26,7 +23,7 @@ public class PasswordActivity extends AppCompatActivity {
             String currentPassword = etCurrentPassword.getText().toString().trim();
             String newPassword = etNewPassword.getText().toString().trim();
             if(TextUtils.isEmpty(currentPassword)||TextUtils.isEmpty(newPassword)){
-                Toast.makeText(PasswordActivity.this,"Popunite sva polja", Toast.LENGTH_SHORT).show();
+                Toast.makeText(PasswordActivity.this,"Please fill in all fields", Toast.LENGTH_SHORT).show();
                 return;
             }
             Toast.makeText(PasswordActivity.this,getString(R.string.password_changed_success),Toast.LENGTH_SHORT).show();
