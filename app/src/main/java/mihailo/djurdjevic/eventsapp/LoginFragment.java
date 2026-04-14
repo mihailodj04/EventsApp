@@ -38,6 +38,7 @@ public class LoginFragment extends Fragment {
                 Intent intent = new Intent(getActivity(), EventsActivity.class);
                 Bundle bundle = new Bundle();
                 bundle.putString("username",username);
+                bundle.putString("email","admin@gmail.com");
                 intent.putExtras(bundle);
                 startActivity(intent);
             }else{
