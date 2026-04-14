@@ -1,13 +1,14 @@
-package mihailo.djurdjevic.eventsapp;
+package mihailo.djurdjevic.eventsApp;
 
 import android.os.Bundle;
+
 import androidx.appcompat.app.AppCompatActivity;
 
+public class InterestedEventsActivity extends AppCompatActivity {
 
-public class AttendingEventsActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_attending_events);
+        setContentView(R.layout.activity_interested_events);
     }
 }

@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace 'mihailo.djurdjevic.eventsapp'
+    namespace 'mihailo.djurdjevic.eventsApp'
     compileSdk {
         version = release(36) {
             minorApiLevel = 1

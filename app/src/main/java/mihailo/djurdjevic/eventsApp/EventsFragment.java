@@ -1,4 +1,4 @@
-package mihailo.djurdjevic.eventsapp;
+package mihailo.djurdjevic.eventsApp;
 
 import android.os.Bundle;
 
