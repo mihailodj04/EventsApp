@@ -5,24 +5,27 @@
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
-    <EditText
-        android:id="@+id/etLoginUsername"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:autofillHints="username"
-        android:inputType="text"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:hint="@string/username_hint"/>
-    <EditText
-        android:id="@+id/etLoginPassword"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:hint="@string/password_hint"
-        android:autofillHints="password"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:inputType="textPassword"/>
+        android:layout_height="match_parent"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:orientation="vertical">
+        <EditText
+            android:id="@+id/etLoginUsername"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:autofillHints="username"
+            android:inputType="text"
+            android:hint="@string/username_hint"/>
+        <EditText
+            android:id="@+id/etLoginPassword"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:hint="@string/password_hint"
+            android:autofillHints="password"
+            android:inputType="textPassword"/>
+    </LinearLayout>
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnLogin"
         android:layout_gravity="center"
