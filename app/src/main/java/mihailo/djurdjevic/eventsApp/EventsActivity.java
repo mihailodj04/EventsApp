@@ -10,6 +10,7 @@ public class EventsActivity extends AppCompatActivity {
 
     private String username;
     private String email;
+    private String password;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -24,6 +25,7 @@ public class EventsActivity extends AppCompatActivity {
         if(bundle != null){
             username = bundle.getString("username");
             email = bundle.getString("email");
+            password = bundle.getString("password");
 
             if(username != null){
                 tvUsername.setText(username);
@@ -37,6 +39,7 @@ public class EventsActivity extends AppCompatActivity {
             Bundle fragmentBundle = new Bundle();
             fragmentBundle.putString("username",username);
             fragmentBundle.putString("email",email);
+            fragmentBundle.putString("password",password);
             myEventsFragment.setArguments(fragmentBundle);
             getSupportFragmentManager().beginTransaction().replace(R.id.eventsFragmentContainer,myEventsFragment).commit();
 

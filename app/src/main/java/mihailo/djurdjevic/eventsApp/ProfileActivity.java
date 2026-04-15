@@ -30,6 +30,14 @@ public class ProfileActivity extends AppCompatActivity {
         }
         btnPassword.setOnClickListener(v->{
             Intent intent = new Intent(ProfileActivity.this,PasswordActivity.class);
+            Bundle currentBundle = getIntent().getExtras();
+            if (currentBundle != null) {
+                String password = currentBundle.getString("password");
+
+                Bundle newBundle = new Bundle();
+                newBundle.putString("password", password);
+                intent.putExtras(newBundle);
+            }
             startActivity(intent);
         });
         btnEndSession.setOnClickListener(v->{

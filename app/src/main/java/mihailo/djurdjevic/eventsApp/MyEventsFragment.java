@@ -37,9 +37,11 @@ public class MyEventsFragment extends Fragment {
                     if(args != null){
                         String username = args.getString("username");
                         String email = args.getString("email");
+                        String password = args.getString("password");
                         Bundle bundle = new Bundle();
                         bundle.putString("username",username);
                         bundle.putString("email",email);
+                        bundle.putString("password",password);
                         intent.putExtras(bundle);
                     }
                     startActivity(intent);

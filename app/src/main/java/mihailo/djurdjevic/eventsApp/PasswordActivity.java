@@ -26,6 +26,17 @@ public class PasswordActivity extends AppCompatActivity {
                 Toast.makeText(PasswordActivity.this,"Please fill in all fields", Toast.LENGTH_SHORT).show();
                 return;
             }
+            Bundle bundle = getIntent().getExtras();
+            String savedPassword = null;
+
+            if(bundle != null){
+                savedPassword = bundle.getString("password");
+            }
+            if(savedPassword == null || !currentPassword.equals(savedPassword)){
+                Toast.makeText(PasswordActivity.this,"Incorrect current password",Toast.LENGTH_SHORT).show();
+                return;
+            }
+
             Toast.makeText(PasswordActivity.this,getString(R.string.password_changed_success),Toast.LENGTH_SHORT).show();
             finish();
         });

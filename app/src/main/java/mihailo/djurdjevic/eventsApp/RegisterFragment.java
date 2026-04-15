@@ -43,6 +43,7 @@ public class RegisterFragment extends Fragment {
             Bundle bundle = new Bundle();
             bundle.putString("username",username);
             bundle.putString("email",email);
+            bundle.putString("password",password);
             intent.putExtras(bundle);
             startActivity(intent);
         });
