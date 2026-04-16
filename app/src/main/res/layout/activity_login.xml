@@ -30,6 +30,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal">
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnLoginStart"
             android:layout_width="0dp"
@@ -39,6 +40,7 @@
             app:backgroundTint="@color/purple"
             app:cornerRadius="8dp"
             android:textColor="@color/white"/>
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnRegisterStart"
             android:layout_width="0dp"

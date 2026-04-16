@@ -51,7 +51,7 @@
             android:textColor="@color/white"
             app:backgroundTint="@color/purple"
             app:cornerRadius="8dp"
-            android:layout_marginTop="5dp"/>
+            android:paddingTop="5dp"/>
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnEndSession"
             android:layout_width="wrap_content"
@@ -60,7 +60,7 @@
             android:textColor="@color/white"
             app:backgroundTint="@color/purple"
             app:cornerRadius="8dp"
-            android:layout_marginTop="5dp"/>
+            android:paddingTop="5dp"/>
 
     </LinearLayout>
 

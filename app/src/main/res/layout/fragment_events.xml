@@ -4,7 +4,6 @@
     android:layout_height="450dp"
     android:gravity="center"
     android:orientation="vertical">
-
     <TextView
         android:id="@+id/tvNoEvents"
         android:layout_width="wrap_content"

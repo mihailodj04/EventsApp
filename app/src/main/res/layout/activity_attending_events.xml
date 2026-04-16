@@ -36,6 +36,7 @@
             android:text="@string/attending_events"
             android:textStyle="bold"
             android:textSize="20sp"/>
+
     </LinearLayout>
 
 </LinearLayout>

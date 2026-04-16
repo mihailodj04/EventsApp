@@ -11,6 +11,7 @@
         android:paddingStart="20dp"
         android:paddingEnd="20dp"
         android:orientation="vertical">
+
         <EditText
             android:id="@+id/etLoginUsername"
             android:layout_width="match_parent"
