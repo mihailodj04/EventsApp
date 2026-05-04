@@ -5,9 +5,13 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
 
 public class LoginActivity extends AppCompatActivity {
+
+    private LinearLayout startButtonsLayout;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -16,24 +20,46 @@ public class LoginActivity extends AppCompatActivity {
 
         Button btnLoginStart = findViewById(R.id.btnLoginStart);
         Button btnRegisterStart = findViewById(R.id.btnRegisterStart);
-        LinearLayout startButtonsLayout = findViewById(R.id.startButtonsLayout);
+        startButtonsLayout = findViewById(R.id.startButtonsLayout);
 
         btnLoginStart.setOnClickListener(v -> {
             startButtonsLayout.setVisibility(View.GONE);
 
-            getSupportFragmentManager().beginTransaction()
+            getSupportFragmentManager()
+                    .beginTransaction()
                     .replace(R.id.fragmentContainer, new LoginFragment())
-                    .addToBackStack(null)
                     .commit();
         });
 
         btnRegisterStart.setOnClickListener(v -> {
             startButtonsLayout.setVisibility(View.GONE);
 
-            getSupportFragmentManager().beginTransaction()
+            getSupportFragmentManager()
+                    .beginTransaction()
                     .replace(R.id.fragmentContainer, new RegisterFragment())
-                    .addToBackStack(null)
                     .commit();
+        });
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (startButtonsLayout.getVisibility() == View.GONE) {
+                    Fragment fragment = getSupportFragmentManager()
+                            .findFragmentById(R.id.fragmentContainer);
+
+                    if (fragment != null) {
+                        getSupportFragmentManager()
+                                .beginTransaction()
+                                .remove(fragment)
+                                .commit();
+                    }
+
+                    startButtonsLayout.setVisibility(View.VISIBLE);
+                } else {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                }
+            }
         });
     }
 }
