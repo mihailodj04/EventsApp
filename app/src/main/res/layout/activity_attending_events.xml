@@ -1,42 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical">
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="45dp"
-        android:background="@color/purple_dark" />
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/app_name"
-        android:textSize="20sp"
-        android:textColor="@color/white"
-        android:background="@color/purple"
-        android:padding="18dp"
-        android:paddingStart="25dp"
-        android:paddingEnd="25dp" />
-
-    <Space
-        android:layout_width="match_parent"
-        android:layout_height="10dp" />
+    android:layout_height="match_parent">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="450dp"
-        android:gravity="center"
+        android:layout_height="wrap_content"
         android:orientation="vertical">
 
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="45dp"
+            android:background="@color/purple_dark" />
+
         <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/app_name"
+            android:textSize="20sp"
+            android:textColor="@color/white"
+            android:background="@color/purple"
+            android:padding="18dp"
+            android:paddingStart="25dp"
+            android:paddingEnd="25dp" />
+
+        <TextView
+            android:id="@+id/txtNoAttendingEvents"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/attending_events"
+            android:text="@string/bez_dogadjaja"
+            android:textSize="18sp"
+            android:layout_gravity="center"
+            android:padding="25dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/txtUpcomingHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/predstojeci_dogadjaji"
+            android:textSize="22sp"
             android:textStyle="bold"
-            android:textSize="20sp"/>
+            android:padding="12dp"
+            android:visibility="gone" />
+
+        <ListView
+            android:id="@+id/listUpcomingEvents"
+            android:layout_width="match_parent"
+            android:layout_height="250dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/txtPastHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/prosli_dogadjaji"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:padding="12dp"
+            android:visibility="gone" />
+
+        <ListView
+            android:id="@+id/listPastEvents"
+            android:layout_width="match_parent"
+            android:layout_height="250dp"
+            android:visibility="gone" />
 
     </LinearLayout>
 
-</LinearLayout>
+</ScrollView>

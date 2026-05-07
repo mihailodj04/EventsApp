@@ -42,6 +42,9 @@
     <string name="jos_uvek_nema_ocena">Jos uvek nema ocena</string>
     <string name="interested">Interested</string>
     <string name="attending">Attending</string>
-
+    <string name="oceni">Oceni</string>
+    <string name="bez_dogadjaja">Nemate prijavljenih dogadjaj</string>
+    <string name="predstojeci_dogadjaji">Predstojeci dogadjaji</string>
+    <string name="prosli_dogadjaji">Prosli dogadjaji</string>
 
 </resources>
