@@ -37,6 +37,14 @@ public class EventsFragment extends Fragment {
         adapter = new EventAdapter(requireActivity(), AppData.getSortedEvents());
         listEvents.setAdapter(adapter);
 
+        listEvents.setOnItemClickListener((parent, view1, position, id) -> {
+            Event selectedEvent = (Event) adapter.getItem(position);
+
+            Intent intent = new Intent(requireActivity(), EventDetailsActivity.class);
+            intent.putExtra("eventName", selectedEvent.getName());
+            startActivity(intent);
+        });
+
         btnAll.setOnClickListener(v ->
                 adapter.setEvents(AppData.getSortedEvents())
         );

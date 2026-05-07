@@ -36,8 +36,12 @@
     <string name="location_date">Location | Date</string>
     <string name="featured">FEATURED</string>
     <string name="slobodnih_mesta">Slobodnih mesta</string>
-
-
+    <string name="location">Location</string>
+    <string name="date_time">Date time</string>
+    <string name="description">Description</string>
+    <string name="jos_uvek_nema_ocena">Jos uvek nema ocena</string>
+    <string name="interested">Interested</string>
+    <string name="attending">Attending</string>
 
 
 </resources>

@@ -12,22 +12,26 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.EventsApp">
         <activity
-            android:name="mihailo.djurdjevic.eventsApp.PasswordActivity"
+            android:name=".EventDetailsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".PasswordActivity"
             android:exported="false" />
         <activity
-            android:name="mihailo.djurdjevic.eventsApp.ProfileActivity"
+            android:name=".ProfileActivity"
             android:exported="false" />
         <activity
-            android:name="mihailo.djurdjevic.eventsApp.AttendingEventsActivity"
+            android:name=".AttendingEventsActivity"
             android:exported="false" />
         <activity
-            android:name="mihailo.djurdjevic.eventsApp.InterestedEventsActivity"
+            android:name=".InterestedEventsActivity"
             android:exported="false" />
         <activity
-            android:name="mihailo.djurdjevic.eventsApp.EventsActivity"
+            android:name=".EventsActivity"
             android:exported="false" />
         <activity
-            android:name="mihailo.djurdjevic.eventsApp.LoginActivity"
+            android:name=".LoginActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
