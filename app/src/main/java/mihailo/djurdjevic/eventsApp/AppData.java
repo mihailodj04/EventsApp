@@ -69,8 +69,8 @@ public class AppData {
         allEvents.add(e4);
         allEvents.add(e5);
 
-        interestedEvents.add(e1);
-        interestedEvents.add(e3);
+        //interestedEvents.add(e1);
+        //interestedEvents.add(e3);
 
         attendingEvents.add(e2);
         attendingEvents.add(e4);
