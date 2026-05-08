@@ -76,4 +76,12 @@ public class EventsFragment extends Fragment {
 
         return view;
     }
+    @Override
+    public void onResume() {
+        super.onResume();
+
+        if (adapter != null) {
+            adapter.setEvents(AppData.getSortedEvents());
+        }
+    }
 }
