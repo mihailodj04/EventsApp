@@ -17,10 +17,10 @@ public class AppData {
                 "Petrovaradin, Novi Sad",
                 "15.07.2026 18:00",
                 "Festival",
-                R.drawable.ic_launcher_foreground,
+                R.drawable.exit,
                 50000
         );
-        e1.setAttendingCount(1200);
+        e1.setAttendingCount(0);
 
         Event e2 = EventFactory.createPromotedEvent(
                 "Neon Party",
@@ -28,10 +28,10 @@ public class AppData {
                 "Stark Arena, Beograd",
                 "10.06.2026 22:00",
                 "Party",
-                R.drawable.ic_launcher_foreground,
+                R.drawable.musiclogo,
                 200
         );
-        e2.setAttendingCount(50);
+        e2.setAttendingCount(0);
 
         Event e3 = EventFactory.createPromotedEvent(
                 "Balkan Music Fest",
@@ -39,10 +39,10 @@ public class AppData {
                 "Usce, Beograd",
                 "21.08.2026 17:00",
                 "Festival",
-                R.drawable.ic_launcher_foreground,
+                R.drawable.musiclogo,
                 10000
         );
-        e3.setAttendingCount(3000);
+        e3.setAttendingCount(0);
 
         Event e4 = EventFactory.createRegularEvent(
                 "Beer Fest",
@@ -50,7 +50,7 @@ public class AppData {
                 "Usce, Beograd",
                 "12.08.2026 16:00",
                 "Festival",
-                R.drawable.ic_launcher_foreground
+                R.drawable.beer
         );
 
         Event e5 = EventFactory.createRegularEvent(
@@ -59,7 +59,7 @@ public class AppData {
                 "JDP, Beograd",
                 "01.03.2025 19:30",
                 "Stand-Up & Theater",
-                R.drawable.ic_launcher_foreground
+                R.drawable.party
         );
 
         Event e6 = EventFactory.createRegularEvent(
@@ -68,7 +68,7 @@ public class AppData {
                 "Kolarac, Beograd",
                 "11.06.2026 19:00",
                 "Concert",
-                R.drawable.ic_launcher_foreground
+                R.drawable.party
         );
 
         Event e7 = EventFactory.createRegularEvent(
@@ -77,7 +77,7 @@ public class AppData {
                 "Dom omladine, Beograd",
                 "20.05.2026 20:00",
                 "Stand-Up & Theater",
-                R.drawable.ic_launcher_foreground
+                R.drawable.standup
         );
 
         Event e8 = EventFactory.createRegularEvent(
@@ -86,7 +86,7 @@ public class AppData {
                 "Galerija Matice srpske, Novi Sad",
                 "05.09.2026 12:00",
                 "Exhibition",
-                R.drawable.ic_launcher_foreground
+                R.drawable.party
         );
 
         Event e9 = EventFactory.createRegularEvent(
@@ -95,7 +95,7 @@ public class AppData {
                 "Hala sportova, Pancevo",
                 "25.06.2026 21:00",
                 "Concert",
-                R.drawable.ic_launcher_foreground
+                R.drawable.party
         );
 
         Event e10 = EventFactory.createRegularEvent(
@@ -104,7 +104,7 @@ public class AppData {
                 "Klub Fest, Zemun",
                 "18.05.2026 22:00",
                 "Party",
-                R.drawable.ic_launcher_foreground
+                R.drawable.musiclogo
         );
 
         Event e11 = EventFactory.createRegularEvent(
@@ -113,7 +113,7 @@ public class AppData {
                 "Narodni muzej, Beograd",
                 "02.02.2025 18:00",
                 "Exhibition",
-                R.drawable.ic_launcher_foreground
+                R.drawable.party
         );
 
         Event e12 = EventFactory.createRegularEvent(
@@ -122,7 +122,7 @@ public class AppData {
                 "Jazz Basta, Beograd",
                 "30.04.2025 20:30",
                 "Concert",
-                R.drawable.ic_launcher_foreground
+                R.drawable.party
         );
 
         Event e13 = EventFactory.createRegularEvent(
@@ -131,7 +131,7 @@ public class AppData {
                 "Kej, Novi Sad",
                 "19.07.2026 13:00",
                 "Festival",
-                R.drawable.ic_launcher_foreground
+                R.drawable.party
         );
 
         Event e14 = EventFactory.createRegularEvent(
@@ -140,7 +140,7 @@ public class AppData {
                 "Pozoriste na Terazijama, Beograd",
                 "28.03.2025 20:00",
                 "Stand-Up & Theater",
-                R.drawable.ic_launcher_foreground
+                R.drawable.standup
         );
 
         Event e15 = EventFactory.createRegularEvent(
@@ -149,7 +149,7 @@ public class AppData {
                 "Sajam, Beograd",
                 "22.09.2026 10:00",
                 "Exhibition",
-                R.drawable.ic_launcher_foreground
+                R.drawable.party
         );
 
         Event e16 = EventFactory.createRegularEvent(
@@ -158,7 +158,7 @@ public class AppData {
                 "Ada Ciganlija, Beograd",
                 "01.07.2026 21:00",
                 "Party",
-                R.drawable.ic_launcher_foreground
+                R.drawable.party
         );
 
         Event e17 = EventFactory.createRegularEvent(
@@ -167,7 +167,7 @@ public class AppData {
                 "KC Grad, Beograd",
                 "17.10.2026 20:00",
                 "Concert",
-                R.drawable.ic_launcher_foreground
+                R.drawable.party
         );
 
         Event e18 = EventFactory.createRegularEvent(
@@ -176,7 +176,7 @@ public class AppData {
                 "Dorcol Platz, Beograd",
                 "14.01.2025 14:00",
                 "Exhibition",
-                R.drawable.ic_launcher_foreground
+                R.drawable.party
         );
 
         allEvents.add(e1);

@@ -6,6 +6,7 @@
     android:orientation="horizontal"
     android:padding="10dp">
 
+
     <ImageView
         android:id="@+id/imgEvent"
         android:layout_width="80dp"
@@ -31,6 +32,7 @@
             android:id="@+id/txtCategory"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:textColor="@color/purple"
             android:text="@string/category" />
 
         <TextView
@@ -53,6 +55,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/slobodnih_mesta"
+            android:textColor="@color/zuta"
             android:visibility="gone" />
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnRate"

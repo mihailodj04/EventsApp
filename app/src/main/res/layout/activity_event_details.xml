@@ -47,6 +47,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/category"
+            android:textColor="@color/purple"
             android:textSize="16sp" />
 
         <TextView
@@ -78,6 +79,7 @@
             android:text="@string/slobodnih_mesta"
             android:textSize="16sp"
             android:paddingTop="10dp"
+            android:textColor="@color/zuta"
             android:visibility="gone" />
 
         <TextView
