@@ -45,7 +45,7 @@
             android:layout_height="wrap_content"
             android:text="@string/featured"
             android:textStyle="bold"
-            android:textColor="#FF0000"
+            android:textColor="@color/red"
             android:visibility="gone" />
 
         <TextView
