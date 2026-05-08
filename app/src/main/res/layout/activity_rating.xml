@@ -49,40 +49,55 @@
             android:paddingTop="25dp"
             android:gravity="center">
 
-            <Button
+            <TextView
                 android:id="@+id/btnStar1"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/zvezda" />
+                android:gravity="center"
+                android:text="@string/zvezda"
+                android:textSize="45sp"
+                android:textColor="@color/star_inactive" />
 
-            <Button
+            <TextView
                 android:id="@+id/btnStar2"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/zvezda" />
+                android:gravity="center"
+                android:text="@string/zvezda"
+                android:textSize="45sp"
+                android:textColor="@color/star_inactive"  />
 
-            <Button
+            <TextView
                 android:id="@+id/btnStar3"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/zvezda" />
+                android:gravity="center"
+                android:text="@string/zvezda"
+                android:textSize="45sp"
+                android:textColor="@color/star_inactive"  />
 
-            <Button
+            <TextView
                 android:id="@+id/btnStar4"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/zvezda" />
+                android:gravity="center"
+                android:text="@string/zvezda"
+                android:textSize="45sp"
+                android:textColor="@color/star_inactive"  />
 
-            <Button
+            <TextView
                 android:id="@+id/btnStar5"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/zvezda" />
+                android:gravity="center"
+                android:text="@string/zvezda"
+                android:textSize="45sp"
+                android:textColor="@color/star_inactive" />
 
         </LinearLayout>
 

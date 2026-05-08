@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -12,11 +13,11 @@ public class RatingActivity extends AppCompatActivity {
     private Event event;
     private int selectedRating = 0;
 
-    private Button btnStar1;
-    private Button btnStar2;
-    private Button btnStar3;
-    private Button btnStar4;
-    private Button btnStar5;
+    private TextView btnStar1;
+    private TextView btnStar2;
+    private TextView btnStar3;
+    private TextView btnStar4;
+    private TextView btnStar5;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -66,10 +67,11 @@ public class RatingActivity extends AppCompatActivity {
     private void selectRating(int rating) {
         selectedRating = rating;
 
-        btnStar1.setAlpha(rating >= 1 ? 1.0f : 0.3f);
-        btnStar2.setAlpha(rating >= 2 ? 1.0f : 0.3f);
-        btnStar3.setAlpha(rating >= 3 ? 1.0f : 0.3f);
-        btnStar4.setAlpha(rating >= 4 ? 1.0f : 0.3f);
-        btnStar5.setAlpha(rating >= 5 ? 1.0f : 0.3f);
+            btnStar1.setTextColor(getColor(rating >= 1 ? R.color.star_active : R.color.star_inactive));
+            btnStar2.setTextColor(getColor(rating >= 2 ? R.color.star_active : R.color.star_inactive));
+            btnStar3.setTextColor(getColor(rating >= 3 ? R.color.star_active : R.color.star_inactive));
+            btnStar4.setTextColor(getColor(rating >= 4 ? R.color.star_active : R.color.star_inactive));
+            btnStar5.setTextColor(getColor(rating >= 5 ? R.color.star_active : R.color.star_inactive));
+
     }
 }
