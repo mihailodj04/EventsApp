@@ -12,9 +12,11 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.EventsApp">
         <activity
+            android:name=".RatingActivity"
+            android:exported="false" />
+        <activity
             android:name=".EventDetailsActivity"
             android:exported="false" />
-
         <activity
             android:name=".PasswordActivity"
             android:exported="false" />

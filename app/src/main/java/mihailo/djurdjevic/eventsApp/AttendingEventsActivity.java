@@ -69,11 +69,11 @@ public class AttendingEventsActivity extends AppCompatActivity {
             listPastEvents.setVisibility(View.VISIBLE);
 
             pastAdapter = new EventAdapter(this, pastEvents, true, event -> {
-                /*
+
                 Intent intent = new Intent(this, RatingActivity.class);
                 intent.putExtra("eventName", event.getName());
                 startActivity(intent);
-                */
+
 
             });
 

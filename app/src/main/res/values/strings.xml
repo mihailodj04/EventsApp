@@ -46,5 +46,8 @@
     <string name="bez_dogadjaja">Nemate prijavljenih dogadjaj</string>
     <string name="predstojeci_dogadjaji">Predstojeci dogadjaji</string>
     <string name="prosli_dogadjaji">Prosli dogadjaji</string>
+    <string name="oceni_dogadjaj">Oceni dogadjaj</string>
+    <string name="potvrdi_ocenu">POTVRDI OCENU</string>
+    <string name="zvezda">★</string>
 
 </resources>
