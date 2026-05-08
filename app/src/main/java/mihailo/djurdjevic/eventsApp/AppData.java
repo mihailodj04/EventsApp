@@ -2,7 +2,6 @@ package mihailo.djurdjevic.eventsApp;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 
 public class AppData {
 
@@ -14,52 +13,169 @@ public class AppData {
 
         Event e1 = EventFactory.createPromotedEvent(
                 "EXIT Festival",
-                "Najveci muzicki festival",
+                "Najveci muzicki festival u regionu sa brojnim domacim i stranim izvodjacima.",
                 "Petrovaradin, Novi Sad",
                 "15.07.2026 18:00",
                 "Festival",
                 R.drawable.ic_launcher_foreground,
                 50000
         );
-
         e1.setAttendingCount(1200);
 
         Event e2 = EventFactory.createPromotedEvent(
                 "Neon Party",
-                "Najveca zurka leta",
+                "Velika nocna zurka sa DJ programom i specijalnim svetlosnim efektima.",
                 "Stark Arena, Beograd",
-                "10.05.2026 22:00",
+                "10.06.2026 22:00",
                 "Party",
                 R.drawable.ic_launcher_foreground,
                 200
         );
-
         e2.setAttendingCount(50);
 
-        Event e3 = EventFactory.createRegularEvent(
+        Event e3 = EventFactory.createPromotedEvent(
+                "Balkan Music Fest",
+                "Specijalni festival popularne muzike sa vise bina.",
+                "Usce, Beograd",
+                "21.08.2026 17:00",
+                "Festival",
+                R.drawable.ic_launcher_foreground,
+                10000
+        );
+        e3.setAttendingCount(3000);
+
+        Event e4 = EventFactory.createRegularEvent(
                 "Beer Fest",
-                "Festival piva",
+                "Festival piva, muzike i dobre atmosfere.",
                 "Usce, Beograd",
                 "12.08.2026 16:00",
                 "Festival",
                 R.drawable.ic_launcher_foreground
         );
 
-        Event e4 = EventFactory.createRegularEvent(
+        Event e5 = EventFactory.createRegularEvent(
                 "Hamlet",
-                "Pozorisna predstava",
+                "Pozorisna predstava po cuvenom Sekspirovom delu.",
                 "JDP, Beograd",
                 "01.03.2025 19:30",
                 "Stand-Up & Theater",
                 R.drawable.ic_launcher_foreground
         );
 
-        Event e5 = EventFactory.createRegularEvent(
+        Event e6 = EventFactory.createRegularEvent(
                 "Filharmonija",
-                "Koncert klasicne muzike",
+                "Koncert klasicne muzike u izvodjenju Beogradske filharmonije.",
                 "Kolarac, Beograd",
-                "11.05.2026 19:00",
+                "11.06.2026 19:00",
                 "Concert",
+                R.drawable.ic_launcher_foreground
+        );
+
+        Event e7 = EventFactory.createRegularEvent(
+                "Stand Up Night",
+                "Vece stand-up komedije sa poznatim komicarima.",
+                "Dom omladine, Beograd",
+                "20.05.2026 20:00",
+                "Stand-Up & Theater",
+                R.drawable.ic_launcher_foreground
+        );
+
+        Event e8 = EventFactory.createRegularEvent(
+                "Art Expo",
+                "Izlozba savremene umetnosti i fotografije.",
+                "Galerija Matice srpske, Novi Sad",
+                "05.09.2026 12:00",
+                "Exhibition",
+                R.drawable.ic_launcher_foreground
+        );
+
+        Event e9 = EventFactory.createRegularEvent(
+                "Rock Concert",
+                "Koncert domacih rock bendova.",
+                "Hala sportova, Pancevo",
+                "25.06.2026 21:00",
+                "Concert",
+                R.drawable.ic_launcher_foreground
+        );
+
+        Event e10 = EventFactory.createRegularEvent(
+                "Retro Party",
+                "Zurke sa hitovima osamdesetih i devedesetih.",
+                "Klub Fest, Zemun",
+                "18.05.2026 22:00",
+                "Party",
+                R.drawable.ic_launcher_foreground
+        );
+
+        Event e11 = EventFactory.createRegularEvent(
+                "Museum Night",
+                "Noc muzeja sa specijalnim vodjenim turama.",
+                "Narodni muzej, Beograd",
+                "02.02.2025 18:00",
+                "Exhibition",
+                R.drawable.ic_launcher_foreground
+        );
+
+        Event e12 = EventFactory.createRegularEvent(
+                "Jazz Evening",
+                "Vece jazz muzike u intimnoj atmosferi.",
+                "Jazz Basta, Beograd",
+                "30.04.2025 20:30",
+                "Concert",
+                R.drawable.ic_launcher_foreground
+        );
+
+        Event e13 = EventFactory.createRegularEvent(
+                "Food Festival",
+                "Festival hrane sa domacim i internacionalnim specijalitetima.",
+                "Kej, Novi Sad",
+                "19.07.2026 13:00",
+                "Festival",
+                R.drawable.ic_launcher_foreground
+        );
+
+        Event e14 = EventFactory.createRegularEvent(
+                "Comedy Show",
+                "Pozorisno-komicni program za sve generacije.",
+                "Pozoriste na Terazijama, Beograd",
+                "28.03.2025 20:00",
+                "Stand-Up & Theater",
+                R.drawable.ic_launcher_foreground
+        );
+
+        Event e15 = EventFactory.createRegularEvent(
+                "Tech Exhibition",
+                "Izlozba novih tehnologija i uredjaja.",
+                "Sajam, Beograd",
+                "22.09.2026 10:00",
+                "Exhibition",
+                R.drawable.ic_launcher_foreground
+        );
+
+        Event e16 = EventFactory.createRegularEvent(
+                "Summer Party",
+                "Letnja zurka na otvorenom.",
+                "Ada Ciganlija, Beograd",
+                "01.07.2026 21:00",
+                "Party",
+                R.drawable.ic_launcher_foreground
+        );
+
+        Event e17 = EventFactory.createRegularEvent(
+                "Acoustic Night",
+                "Akusticni koncert mladih izvodjaca.",
+                "KC Grad, Beograd",
+                "17.10.2026 20:00",
+                "Concert",
+                R.drawable.ic_launcher_foreground
+        );
+
+        Event e18 = EventFactory.createRegularEvent(
+                "Street Art Expo",
+                "Izlozba ulicne umetnosti i grafita.",
+                "Dorcol Platz, Beograd",
+                "14.01.2025 14:00",
+                "Exhibition",
                 R.drawable.ic_launcher_foreground
         );
 
@@ -68,13 +184,34 @@ public class AppData {
         allEvents.add(e3);
         allEvents.add(e4);
         allEvents.add(e5);
+        allEvents.add(e6);
+        allEvents.add(e7);
+        allEvents.add(e8);
+        allEvents.add(e9);
+        allEvents.add(e10);
+        allEvents.add(e11);
+        allEvents.add(e12);
+        allEvents.add(e13);
+        allEvents.add(e14);
+        allEvents.add(e15);
+        allEvents.add(e16);
+        allEvents.add(e17);
+        allEvents.add(e18);
 
-        //interestedEvents.add(e1);
-        //interestedEvents.add(e3);
+        interestedEvents.add(e1);
+        interestedEvents.add(e4);
+        interestedEvents.add(e8);
+        interestedEvents.add(e10);
+        interestedEvents.add(e15);
 
         attendingEvents.add(e2);
-        attendingEvents.add(e4);
         attendingEvents.add(e5);
+        attendingEvents.add(e6);
+        attendingEvents.add(e11);
+        attendingEvents.add(e12);
+        attendingEvents.add(e14);
+        attendingEvents.add(e16);
+        attendingEvents.add(e18);
     }
 
     public static ArrayList<Event> getSortedEvents() {
@@ -101,7 +238,6 @@ public class AppData {
         ArrayList<Event> filtered = new ArrayList<>();
 
         for (Event event : allEvents) {
-
             if (event.getCategory().equals(category)) {
                 filtered.add(event);
             }
@@ -125,7 +261,6 @@ public class AppData {
     public static Event findByName(String name) {
 
         for (Event event : allEvents) {
-
             if (event.getName().equals(name)) {
                 return event;
             }
