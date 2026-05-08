@@ -67,17 +67,22 @@ public class EventDetailsActivity extends AppCompatActivity {
         }
 
         btnInterested.setOnClickListener(v -> {
-            if (!AppData.interestedEvents.contains(event)) {
-                AppData.interestedEvents.add(event);
+            if (AppData.interestedEvents.contains(event)) {
+                Toast.makeText(this, "Dogadjaj je vec u zainteresovanim.", Toast.LENGTH_SHORT).show();
+                return;
             }
 
+            AppData.interestedEvents.add(event);
             Toast.makeText(this, "Dodat u zainteresovane.", Toast.LENGTH_SHORT).show();
         });
 
         btnAttending.setOnClickListener(v -> {
-            if (!AppData.attendingEvents.contains(event)) {
-                AppData.attendingEvents.add(event);
+            if (AppData.attendingEvents.contains(event)) {
+                Toast.makeText(this, "Vec ste prijavljeni na ovaj dogadjaj.", Toast.LENGTH_SHORT).show();
+                return;
             }
+
+            AppData.attendingEvents.add(event);
 
             if (event.isPromoted()) {
                 event.setAttendingCount(event.getAttendingCount() + 1);
