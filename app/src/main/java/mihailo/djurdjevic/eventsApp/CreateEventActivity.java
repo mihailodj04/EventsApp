@@ -1,0 +1,129 @@
+package mihailo.djurdjevic.eventsApp;
+
+import android.os.Bundle;
+import android.text.TextUtils;
+import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.EditText;
+import android.widget.Spinner;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+public class CreateEventActivity extends AppCompatActivity {
+
+    private EditText etEventName;
+    private EditText etEventDescription;
+    private EditText etEventLocation;
+    private EditText etEventDateTime;
+    private EditText etCapacity;
+    private Spinner spinnerCategory;
+    private CheckBox cbPromoted;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_create_event);
+
+        etEventName = findViewById(R.id.etEventName);
+        etEventDescription = findViewById(R.id.etEventDescription);
+        etEventLocation = findViewById(R.id.etEventLocation);
+        etEventDateTime = findViewById(R.id.etEventDateTime);
+        etCapacity = findViewById(R.id.etCapacity);
+        spinnerCategory = findViewById(R.id.spinnerCategory);
+        cbPromoted = findViewById(R.id.cbPromoted);
+        Button btnCreateEvent = findViewById(R.id.btnCreateEvent);
+
+        String[] categories = {
+                "Party",
+                "Festival",
+                "Stand-Up & Theater",
+                "Concert",
+                "Exhibition"
+        };
+
+        ArrayAdapter<String> categoryAdapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                categories
+        );
+
+        categoryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerCategory.setAdapter(categoryAdapter);
+
+        cbPromoted.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (isChecked) {
+                etCapacity.setVisibility(View.VISIBLE);
+            } else {
+                etCapacity.setVisibility(View.GONE);
+            }
+        });
+
+        btnCreateEvent.setOnClickListener(v -> createEvent());
+    }
+
+    private void createEvent() {
+        String name = etEventName.getText().toString().trim();
+        String description = etEventDescription.getText().toString().trim();
+        String location = etEventLocation.getText().toString().trim();
+        String dateTime = etEventDateTime.getText().toString().trim();
+        String category = spinnerCategory.getSelectedItem().toString();
+
+        if (TextUtils.isEmpty(name) || TextUtils.isEmpty(location) || TextUtils.isEmpty(dateTime)) {
+            Toast.makeText(this, "Popunite sva obavezna polja.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        Event newEvent;
+
+        if (cbPromoted.isChecked()) {
+            String capacityText = etCapacity.getText().toString().trim();
+
+            if (TextUtils.isEmpty(capacityText)) {
+                Toast.makeText(this, "Unesite ispravan kapacitet.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            int capacity;
+
+            try {
+                capacity = Integer.parseInt(capacityText);
+            } catch (NumberFormatException e) {
+                Toast.makeText(this, "Unesite ispravan kapacitet.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            if (capacity <= 0) {
+                Toast.makeText(this, "Unesite ispravan kapacitet.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            newEvent = EventFactory.createPromotedEvent(
+                    name,
+                    description,
+                    location,
+                    dateTime,
+                    category,
+                    R.drawable.ic_launcher_foreground,
+                    capacity
+            );
+
+        } else {
+            newEvent = EventFactory.createRegularEvent(
+                    name,
+                    description,
+                    location,
+                    dateTime,
+                    category,
+                    R.drawable.ic_launcher_foreground
+            );
+        }
+
+        AppData.allEvents.add(newEvent);
+
+        Toast.makeText(this, "Dogadjaj uspesno kreiran.", Toast.LENGTH_SHORT).show();
+        finish();
+    }
+}

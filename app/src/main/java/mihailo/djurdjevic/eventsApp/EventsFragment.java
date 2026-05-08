@@ -65,10 +65,10 @@ public class EventsFragment extends Fragment {
                 adapter.setEvents(AppData.getSortedEventsByCategory("Concert"))
         );
 
-       // btnAddEvent.setOnClickListener(v -> {
-       //     Intent intent = new Intent(requireActivity(), CreateEventActivity.class);
-       //     startActivity(intent);
-       // });
+        btnAddEvent.setOnClickListener(v -> {
+            Intent intent = new Intent(requireActivity(), CreateEventActivity.class);
+            startActivity(intent);
+        });
 
         return view;
     }

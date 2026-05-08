@@ -49,5 +49,12 @@
     <string name="oceni_dogadjaj">Oceni dogadjaj</string>
     <string name="potvrdi_ocenu">POTVRDI OCENU</string>
     <string name="zvezda">★</string>
+    <string name="naziv_dogadjaja">Naziv dogadjaja</string>
+    <string name="opis">Opis</string>
+    <string name="lokacija">Lokacija</string>
+    <string name="promoted_event">Promoted event</string>
+    <string name="date">dd.MM.yyyy HH:mm</string>
+    <string name="kapacitet">Kapacitet</string>
+    <string name="kreiraj_event">KREIRAJ EVENT</string>
 
 </resources>
