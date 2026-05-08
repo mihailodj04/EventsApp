@@ -28,7 +28,7 @@
     <string name="SVE">SVE</string>
     <string name="PARTY">PARTY</string>
     <string name="FESTIVAL">FESTIVAL</string>
-    <string name="THEATER">THEATER</string>
+    <string name="THEATER">STAND-UP &amp; THEATER</string>
     <string name="dodaj_event">DODAJ EVENT</string>
     <string name="CONCERT">CONCERT</string>
     <string name="event_name">Event Name</string>
@@ -56,5 +56,5 @@
     <string name="date">dd.MM.yyyy HH:mm</string>
     <string name="kapacitet">Kapacitet</string>
     <string name="kreiraj_event">KREIRAJ EVENT</string>
-
+    <string name="exhibition">EXHIBITION</string>
 </resources>

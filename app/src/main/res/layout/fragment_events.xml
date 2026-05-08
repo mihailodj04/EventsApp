@@ -50,6 +50,13 @@
                 app:cornerRadius="8dp"
                 android:text="@string/CONCERT" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnExhibition"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:cornerRadius="8dp"
+                android:text="@string/exhibition" />
+
         </LinearLayout>
 
     </HorizontalScrollView>

@@ -32,6 +32,7 @@ public class EventsFragment extends Fragment {
         Button btnFestival = view.findViewById(R.id.btnFestival);
         Button btnTheater = view.findViewById(R.id.btnTheater);
         Button btnConcert = view.findViewById(R.id.btnConcert);
+        Button btnExhibition = view.findViewById(R.id.btnExhibition);
         Button btnAddEvent = view.findViewById(R.id.btnAddEvent);
 
         adapter = new EventAdapter(requireActivity(), AppData.getSortedEvents());
@@ -63,6 +64,9 @@ public class EventsFragment extends Fragment {
 
         btnConcert.setOnClickListener(v ->
                 adapter.setEvents(AppData.getSortedEventsByCategory("Concert"))
+        );
+        btnExhibition.setOnClickListener(v ->
+                adapter.setEvents(AppData.getSortedEventsByCategory("Exhibition"))
         );
 
         btnAddEvent.setOnClickListener(v -> {
