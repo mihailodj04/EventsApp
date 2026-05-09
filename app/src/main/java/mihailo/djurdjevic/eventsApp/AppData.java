@@ -204,14 +204,14 @@ public class AppData {
         interestedEvents.add(e10);
         interestedEvents.add(e15);
 
-        attendingEvents.add(e2);
-        attendingEvents.add(e5);
-        attendingEvents.add(e6);
-        attendingEvents.add(e11);
-        attendingEvents.add(e12);
-        attendingEvents.add(e14);
-        attendingEvents.add(e16);
-        attendingEvents.add(e18);
+        addDefaultAttendingEvent(e2);
+        addDefaultAttendingEvent(e5);
+        addDefaultAttendingEvent(e6);
+        addDefaultAttendingEvent(e11);
+        addDefaultAttendingEvent(e12);
+        addDefaultAttendingEvent(e14);
+        addDefaultAttendingEvent(e16);
+        addDefaultAttendingEvent(e18);
     }
 
     public static ArrayList<Event> getSortedEvents() {
@@ -267,5 +267,14 @@ public class AppData {
         }
 
         return null;
+    }
+    private static void addDefaultAttendingEvent(Event event) {
+        if (!attendingEvents.contains(event)) {
+            attendingEvents.add(event);
+
+            if (event.isPromoted()) {
+                event.setAttendingCount(event.getAttendingCount() + 1);
+            }
+        }
     }
 }

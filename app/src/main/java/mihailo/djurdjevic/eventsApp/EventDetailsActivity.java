@@ -81,6 +81,10 @@ public class EventDetailsActivity extends AppCompatActivity {
                 Toast.makeText(this, "Vec ste prijavljeni na ovaj dogadjaj.", Toast.LENGTH_SHORT).show();
                 return;
             }
+            if (event.isPromoted() && event.getFreePlaces() <= 0) {
+                Toast.makeText(this, "Nema vise slobodnih mesta.", Toast.LENGTH_SHORT).show();
+                return;
+            }
 
             AppData.attendingEvents.add(event);
 
