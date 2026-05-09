@@ -62,7 +62,8 @@
                 android:layout_height="wrap_content"
                 android:minHeight="48dp"
                 android:hint="@string/date"
-                android:inputType="datetime"
+                android:inputType="text"
+                android:digits="0123456789. :"
                 android:autofillHints="none" />
 
             <Spinner

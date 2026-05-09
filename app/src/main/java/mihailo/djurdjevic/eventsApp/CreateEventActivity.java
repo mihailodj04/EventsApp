@@ -9,6 +9,9 @@ import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.Toast;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Locale;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -75,6 +78,10 @@ public class CreateEventActivity extends AppCompatActivity {
             Toast.makeText(this, "Popunite sva obavezna polja.", Toast.LENGTH_SHORT).show();
             return;
         }
+        if (!isValidDateTimeFormat(dateTime)) {
+            Toast.makeText(this, "Datum i vreme moraju biti u formatu dd.MM.yyyy HH:mm", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
         Event newEvent;
 
@@ -125,5 +132,16 @@ public class CreateEventActivity extends AppCompatActivity {
 
         Toast.makeText(this, "Dogadjaj uspesno kreiran.", Toast.LENGTH_SHORT).show();
         finish();
+    }
+    private boolean isValidDateTimeFormat(String dateTime) {
+        SimpleDateFormat sdf = new SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault());
+        sdf.setLenient(false);
+
+        try {
+            sdf.parse(dateTime);
+            return true;
+        } catch (ParseException e) {
+            return false;
+        }
     }
 }

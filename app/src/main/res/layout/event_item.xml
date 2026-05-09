@@ -57,16 +57,17 @@
             android:text="@string/slobodnih_mesta"
             android:textColor="@color/zuta"
             android:visibility="gone" />
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnRate"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/oceni"
-            android:visibility="gone"
-            app:backgroundTint="@color/purple"
-            app:cornerRadius="8dp"
-            android:textColor="@color/white"/>
+
 
     </LinearLayout>
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnRate"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/oceni"
+        android:visibility="gone"
+        app:backgroundTint="@color/purple"
+        app:cornerRadius="8dp"
+        android:textColor="@color/white"/>
 
 </LinearLayout>
