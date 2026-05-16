@@ -9,6 +9,7 @@ import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.Toast;
+
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Locale;
@@ -25,10 +26,14 @@ public class CreateEventActivity extends AppCompatActivity {
     private Spinner spinnerCategory;
     private CheckBox cbPromoted;
 
+    private DatabaseHelper databaseHelper;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_create_event);
+
+        databaseHelper = new DatabaseHelper(this);
 
         etEventName = findViewById(R.id.etEventName);
         etEventDescription = findViewById(R.id.etEventDescription);
@@ -61,6 +66,7 @@ public class CreateEventActivity extends AppCompatActivity {
                 etCapacity.setVisibility(View.VISIBLE);
             } else {
                 etCapacity.setVisibility(View.GONE);
+                etCapacity.setText("");
             }
         });
 
@@ -78,6 +84,7 @@ public class CreateEventActivity extends AppCompatActivity {
             Toast.makeText(this, "Popunite sva obavezna polja.", Toast.LENGTH_SHORT).show();
             return;
         }
+
         if (!isValidDateTimeFormat(dateTime)) {
             Toast.makeText(this, "Datum i vreme moraju biti u formatu dd.MM.yyyy HH:mm", Toast.LENGTH_SHORT).show();
             return;
@@ -128,11 +135,16 @@ public class CreateEventActivity extends AppCompatActivity {
             );
         }
 
-        AppData.allEvents.add(newEvent);
+        long result = databaseHelper.insertEvent(newEvent);
 
-        Toast.makeText(this, "Dogadjaj uspesno kreiran.", Toast.LENGTH_SHORT).show();
-        finish();
+        if (result != -1) {
+            Toast.makeText(this, "Dogadjaj uspesno kreiran.", Toast.LENGTH_SHORT).show();
+            finish();
+        } else {
+            Toast.makeText(this, "Greska pri kreiranju dogadjaja.", Toast.LENGTH_SHORT).show();
+        }
     }
+
     private boolean isValidDateTimeFormat(String dateTime) {
         SimpleDateFormat sdf = new SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault());
         sdf.setLenient(false);

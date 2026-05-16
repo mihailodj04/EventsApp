@@ -14,6 +14,11 @@ import android.view.ViewGroup;
 public class EventsFragment extends Fragment {
 
     private EventAdapter adapter;
+    private DatabaseHelper databaseHelper;
+
+    private int userId;
+    private String username;
+    private String email;
 
     public EventsFragment() {
         // Required empty public constructor
@@ -25,6 +30,15 @@ public class EventsFragment extends Fragment {
 
         View view = inflater.inflate(R.layout.fragment_events, container, false);
 
+        databaseHelper = new DatabaseHelper(requireContext());
+
+        Bundle args = getArguments();
+        if (args != null) {
+            userId = args.getInt("userId", -1);
+            username = args.getString("username");
+            email = args.getString("email");
+        }
+
         ListView listEvents = view.findViewById(R.id.listEvents);
 
         Button btnAll = view.findViewById(R.id.btnAll);
@@ -35,53 +49,62 @@ public class EventsFragment extends Fragment {
         Button btnExhibition = view.findViewById(R.id.btnExhibition);
         Button btnAddEvent = view.findViewById(R.id.btnAddEvent);
 
-        adapter = new EventAdapter(requireActivity(), AppData.getSortedEvents());
+        adapter = new EventAdapter(requireActivity(), databaseHelper.getAllEvents());
         listEvents.setAdapter(adapter);
 
         listEvents.setOnItemClickListener((parent, view1, position, id) -> {
             Event selectedEvent = (Event) adapter.getItem(position);
 
             Intent intent = new Intent(requireActivity(), EventDetailsActivity.class);
+            intent.putExtra("eventId", selectedEvent.getId());
             intent.putExtra("eventName", selectedEvent.getName());
+            intent.putExtra("userId", userId);
+            intent.putExtra("username", username);
+            intent.putExtra("email", email);
             startActivity(intent);
         });
 
         btnAll.setOnClickListener(v ->
-                adapter.setEvents(AppData.getSortedEvents())
+                adapter.setEvents(databaseHelper.getAllEvents())
         );
 
         btnParty.setOnClickListener(v ->
-                adapter.setEvents(AppData.getSortedEventsByCategory("Party"))
+                adapter.setEvents(databaseHelper.getEventsByCategory("Party"))
         );
 
         btnFestival.setOnClickListener(v ->
-                adapter.setEvents(AppData.getSortedEventsByCategory("Festival"))
+                adapter.setEvents(databaseHelper.getEventsByCategory("Festival"))
         );
 
         btnTheater.setOnClickListener(v ->
-                adapter.setEvents(AppData.getSortedEventsByCategory("Stand-Up & Theater"))
+                adapter.setEvents(databaseHelper.getEventsByCategory("Stand-Up & Theater"))
         );
 
         btnConcert.setOnClickListener(v ->
-                adapter.setEvents(AppData.getSortedEventsByCategory("Concert"))
+                adapter.setEvents(databaseHelper.getEventsByCategory("Concert"))
         );
+
         btnExhibition.setOnClickListener(v ->
-                adapter.setEvents(AppData.getSortedEventsByCategory("Exhibition"))
+                adapter.setEvents(databaseHelper.getEventsByCategory("Exhibition"))
         );
 
         btnAddEvent.setOnClickListener(v -> {
             Intent intent = new Intent(requireActivity(), CreateEventActivity.class);
+            intent.putExtra("userId", userId);
+            intent.putExtra("username", username);
+            intent.putExtra("email", email);
             startActivity(intent);
         });
 
         return view;
     }
+
     @Override
     public void onResume() {
         super.onResume();
 
-        if (adapter != null) {
-            adapter.setEvents(AppData.getSortedEvents());
+        if (adapter != null && databaseHelper != null) {
+            adapter.setEvents(databaseHelper.getAllEvents());
         }
     }
 }

@@ -12,11 +12,18 @@ import androidx.appcompat.app.AppCompatActivity;
 public class EventDetailsActivity extends AppCompatActivity {
 
     private Event event;
+    private DatabaseHelper databaseHelper;
+
+    private int userId;
+    private String username;
+    private String email;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_event_details);
+
+        databaseHelper = new DatabaseHelper(this);
 
         ImageView imgDetailsEvent = findViewById(R.id.imgDetailsEvent);
         TextView txtDetailsName = findViewById(R.id.txtDetailsName);
@@ -29,8 +36,18 @@ public class EventDetailsActivity extends AppCompatActivity {
         Button btnInterested = findViewById(R.id.btnInterested);
         Button btnAttending = findViewById(R.id.btnAttending);
 
+        int eventId = getIntent().getIntExtra("eventId", -1);
         String eventName = getIntent().getStringExtra("eventName");
-        event = AppData.findByName(eventName);
+
+        userId = getIntent().getIntExtra("userId", -1);
+        username = getIntent().getStringExtra("username");
+        email = getIntent().getStringExtra("email");
+
+        if (eventId != -1) {
+            event = databaseHelper.getEventById(eventId);
+        } else {
+            event = databaseHelper.getEventByName(eventName);
+        }
 
         if (event == null) {
             Toast.makeText(this, "Event nije pronadjen", Toast.LENGTH_SHORT).show();
@@ -81,6 +98,7 @@ public class EventDetailsActivity extends AppCompatActivity {
                 Toast.makeText(this, "Vec ste prijavljeni na ovaj dogadjaj.", Toast.LENGTH_SHORT).show();
                 return;
             }
+
             if (event.isPromoted() && event.getFreePlaces() <= 0) {
                 Toast.makeText(this, "Nema vise slobodnih mesta.", Toast.LENGTH_SHORT).show();
                 return;
