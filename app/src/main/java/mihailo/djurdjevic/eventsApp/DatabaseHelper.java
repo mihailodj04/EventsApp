@@ -12,10 +12,11 @@ import java.util.ArrayList;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "EventsApp.db";
-    private static final int DATABASE_VERSION = 2;
+    private static final int DATABASE_VERSION = 3;
 
     public static final String TABLE_USERS = "users";
     public static final String TABLE_EVENTS = "events";
+    public static final String TABLE_ATTENDANCE = "attendance";
 
     public static final String USER_ID = "id";
     public static final String USER_USERNAME = "username";
@@ -35,6 +36,14 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String EVENT_AVERAGE_RATING = "prosecnaOcena";
     public static final String EVENT_RATING_COUNT = "brojOcena";
 
+    public static final String ATTENDANCE_ID = "id";
+    public static final String ATTENDANCE_USER_ID = "userId";
+    public static final String ATTENDANCE_EVENT_ID = "eventId";
+    public static final String ATTENDANCE_STATUS = "prisustvo";
+
+    public static final String STATUS_INTERESTED = "ZAINTERESOVAN";
+    public static final String STATUS_ATTENDING = "PRISUSTVUJE";
+
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
     }
@@ -42,8 +51,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     @Override
     public void onConfigure(SQLiteDatabase db) {
         super.onConfigure(db);
-
-        // Ovo je potrebno da bi SQLite proveravao strane ključeve.
         db.setForeignKeyConstraintsEnabled(true);
     }
 
@@ -75,14 +82,28 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         "CHECK(" + EVENT_PROMOTED + " = 0 OR " + EVENT_ATTENDING_COUNT + " <= " + EVENT_CAPACITY + ")" +
                         ");";
 
+        String createAttendanceTable =
+                "CREATE TABLE " + TABLE_ATTENDANCE + " (" +
+                        ATTENDANCE_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                        ATTENDANCE_USER_ID + " INTEGER NOT NULL, " +
+                        ATTENDANCE_EVENT_ID + " INTEGER NOT NULL, " +
+                        ATTENDANCE_STATUS + " TEXT NOT NULL CHECK(" +
+                        ATTENDANCE_STATUS + " IN ('" + STATUS_INTERESTED + "', '" + STATUS_ATTENDING + "')), " +
+                        "FOREIGN KEY(" + ATTENDANCE_USER_ID + ") REFERENCES " + TABLE_USERS + "(" + USER_ID + "), " +
+                        "FOREIGN KEY(" + ATTENDANCE_EVENT_ID + ") REFERENCES " + TABLE_EVENTS + "(" + EVENT_ID + "), " +
+                        "UNIQUE(" + ATTENDANCE_USER_ID + ", " + ATTENDANCE_EVENT_ID + ")" +
+                        ");";
+
         db.execSQL(createUsersTable);
         db.execSQL(createEventsTable);
+        db.execSQL(createAttendanceTable);
 
         insertDefaultEvents(db);
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        db.execSQL("DROP TABLE IF EXISTS " + TABLE_ATTENDANCE);
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_EVENTS);
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_USERS);
         onCreate(db);
@@ -363,7 +384,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             while (cursor.moveToNext()) {
                 events.add(cursorToEvent(cursor));
             }
-
             cursor.close();
         }
 
@@ -388,7 +408,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             while (cursor.moveToNext()) {
                 events.add(cursorToEvent(cursor));
             }
-
             cursor.close();
         }
 
@@ -415,7 +434,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             while (cursor.moveToNext()) {
                 categories.add(cursor.getString(cursor.getColumnIndexOrThrow(EVENT_CATEGORY)));
             }
-
             cursor.close();
         }
 
@@ -496,6 +514,154 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 averageRating,
                 ratingCount
         );
+    }
+
+    private String getAttendanceStatus(int userId, int eventId) {
+        SQLiteDatabase db = getReadableDatabase();
+
+        Cursor cursor = db.query(
+                TABLE_ATTENDANCE,
+                new String[]{ATTENDANCE_STATUS},
+                ATTENDANCE_USER_ID + " = ? AND " + ATTENDANCE_EVENT_ID + " = ?",
+                new String[]{String.valueOf(userId), String.valueOf(eventId)},
+                null,
+                null,
+                null
+        );
+
+        String status = null;
+
+        if (cursor != null && cursor.moveToFirst()) {
+            status = cursor.getString(cursor.getColumnIndexOrThrow(ATTENDANCE_STATUS));
+            cursor.close();
+        }
+
+        return status;
+    }
+
+    public boolean markInterested(int userId, int eventId) {
+        if (userId == -1 || eventId == -1) {
+            return false;
+        }
+
+        String currentStatus = getAttendanceStatus(userId, eventId);
+
+        if (STATUS_INTERESTED.equals(currentStatus) || STATUS_ATTENDING.equals(currentStatus)) {
+            return false;
+        }
+
+        SQLiteDatabase db = getWritableDatabase();
+
+        ContentValues values = new ContentValues();
+        values.put(ATTENDANCE_USER_ID, userId);
+        values.put(ATTENDANCE_EVENT_ID, eventId);
+        values.put(ATTENDANCE_STATUS, STATUS_INTERESTED);
+
+        long result = db.insert(TABLE_ATTENDANCE, null, values);
+
+        return result != -1;
+    }
+
+    public int markAttending(int userId, int eventId) {
+        if (userId == -1 || eventId == -1) {
+            return -2;
+        }
+
+        String currentStatus = getAttendanceStatus(userId, eventId);
+
+        if (STATUS_ATTENDING.equals(currentStatus)) {
+            return 0;
+        }
+
+        Event event = getEventById(eventId);
+
+        if (event == null) {
+            return -2;
+        }
+
+        if (event.isPromoted() && event.getFreePlaces() <= 0) {
+            return -1;
+        }
+
+        SQLiteDatabase db = getWritableDatabase();
+
+        db.beginTransaction();
+
+        try {
+            if (STATUS_INTERESTED.equals(currentStatus)) {
+                ContentValues values = new ContentValues();
+                values.put(ATTENDANCE_STATUS, STATUS_ATTENDING);
+
+                db.update(
+                        TABLE_ATTENDANCE,
+                        values,
+                        ATTENDANCE_USER_ID + " = ? AND " + ATTENDANCE_EVENT_ID + " = ?",
+                        new String[]{String.valueOf(userId), String.valueOf(eventId)}
+                );
+            } else {
+                ContentValues values = new ContentValues();
+                values.put(ATTENDANCE_USER_ID, userId);
+                values.put(ATTENDANCE_EVENT_ID, eventId);
+                values.put(ATTENDANCE_STATUS, STATUS_ATTENDING);
+
+                long insertResult = db.insert(TABLE_ATTENDANCE, null, values);
+
+                if (insertResult == -1) {
+                    return -2;
+                }
+            }
+
+            if (event.isPromoted()) {
+                ContentValues eventValues = new ContentValues();
+                eventValues.put(EVENT_ATTENDING_COUNT, event.getAttendingCount() + 1);
+
+                db.update(
+                        TABLE_EVENTS,
+                        eventValues,
+                        EVENT_ID + " = ?",
+                        new String[]{String.valueOf(eventId)}
+                );
+            }
+
+            db.setTransactionSuccessful();
+            return 1;
+
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    public ArrayList<Event> getInterestedEvents(int userId) {
+        return getEventsByAttendanceStatus(userId, STATUS_INTERESTED);
+    }
+
+    public ArrayList<Event> getAttendingEvents(int userId) {
+        return getEventsByAttendanceStatus(userId, STATUS_ATTENDING);
+    }
+
+    private ArrayList<Event> getEventsByAttendanceStatus(int userId, String status) {
+        ArrayList<Event> events = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+
+        String query =
+                "SELECT e.* FROM " + TABLE_EVENTS + " e " +
+                        "INNER JOIN " + TABLE_ATTENDANCE + " a ON e." + EVENT_ID + " = a." + ATTENDANCE_EVENT_ID + " " +
+                        "WHERE a." + ATTENDANCE_USER_ID + " = ? AND a." + ATTENDANCE_STATUS + " = ? " +
+                        "ORDER BY e." + EVENT_PROMOTED + " DESC, e." + EVENT_ID + " ASC";
+
+        Cursor cursor = db.rawQuery(
+                query,
+                new String[]{String.valueOf(userId), status}
+        );
+
+        if (cursor != null) {
+            while (cursor.moveToNext()) {
+                events.add(cursorToEvent(cursor));
+            }
+            cursor.close();
+        }
+
+        return events;
     }
 
     public boolean registerUser(String username, String email, String password) {

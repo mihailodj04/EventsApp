@@ -18,6 +18,8 @@ public class EventDetailsActivity extends AppCompatActivity {
     private String username;
     private String email;
 
+    private TextView txtDetailsFreePlaces;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -31,7 +33,7 @@ public class EventDetailsActivity extends AppCompatActivity {
         TextView txtDetailsLocation = findViewById(R.id.txtDetailsLocation);
         TextView txtDetailsDateTime = findViewById(R.id.txtDetailsDateTime);
         TextView txtDetailsDescription = findViewById(R.id.txtDetailsDescription);
-        TextView txtDetailsFreePlaces = findViewById(R.id.txtDetailsFreePlaces);
+        txtDetailsFreePlaces = findViewById(R.id.txtDetailsFreePlaces);
         TextView txtDetailsRating = findViewById(R.id.txtDetailsRating);
         Button btnInterested = findViewById(R.id.btnInterested);
         Button btnAttending = findViewById(R.id.btnAttending);
@@ -62,14 +64,7 @@ public class EventDetailsActivity extends AppCompatActivity {
         txtDetailsDateTime.setText(event.getDateTime());
         txtDetailsDescription.setText(event.getDescription());
 
-        if (event.isPromoted()) {
-            txtDetailsFreePlaces.setVisibility(View.VISIBLE);
-            txtDetailsFreePlaces.setText(
-                    "Slobodnih mesta: " + event.getFreePlaces() + "/" + event.getCapacity()
-            );
-        } else {
-            txtDetailsFreePlaces.setVisibility(View.GONE);
-        }
+        refreshFreePlaces();
 
         if (event.getRatingCount() == 0) {
             txtDetailsRating.setText("Jos uvek nema ocena");
@@ -84,33 +79,40 @@ public class EventDetailsActivity extends AppCompatActivity {
         }
 
         btnInterested.setOnClickListener(v -> {
-            if (AppData.interestedEvents.contains(event)) {
-                Toast.makeText(this, "Dogadjaj je vec u zainteresovanim.", Toast.LENGTH_SHORT).show();
-                return;
-            }
+            boolean added = databaseHelper.markInterested(userId, event.getId());
 
-            AppData.interestedEvents.add(event);
-            Toast.makeText(this, "Dodat u zainteresovane.", Toast.LENGTH_SHORT).show();
+            if (added) {
+                Toast.makeText(this, "Dodat u zainteresovane.", Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(this, "Dogadjaj je vec u zainteresovanim ili prijavljenim.", Toast.LENGTH_SHORT).show();
+            }
         });
 
         btnAttending.setOnClickListener(v -> {
-            if (AppData.attendingEvents.contains(event)) {
+            int result = databaseHelper.markAttending(userId, event.getId());
+
+            if (result == 1) {
+                event = databaseHelper.getEventById(event.getId());
+                refreshFreePlaces();
+                Toast.makeText(this, "Prijavili ste se na dogadjaj.", Toast.LENGTH_SHORT).show();
+            } else if (result == 0) {
                 Toast.makeText(this, "Vec ste prijavljeni na ovaj dogadjaj.", Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            if (event.isPromoted() && event.getFreePlaces() <= 0) {
+            } else if (result == -1) {
                 Toast.makeText(this, "Nema vise slobodnih mesta.", Toast.LENGTH_SHORT).show();
-                return;
+            } else {
+                Toast.makeText(this, "Greska pri prijavi na dogadjaj.", Toast.LENGTH_SHORT).show();
             }
-
-            AppData.attendingEvents.add(event);
-
-            if (event.isPromoted()) {
-                event.setAttendingCount(event.getAttendingCount() + 1);
-            }
-
-            Toast.makeText(this, "Prijavili ste se na dogadjaj.", Toast.LENGTH_SHORT).show();
         });
+    }
+
+    private void refreshFreePlaces() {
+        if (event.isPromoted()) {
+            txtDetailsFreePlaces.setVisibility(View.VISIBLE);
+            txtDetailsFreePlaces.setText(
+                    "Slobodnih mesta: " + event.getFreePlaces() + "/" + event.getCapacity()
+            );
+        } else {
+            txtDetailsFreePlaces.setVisibility(View.GONE);
+        }
     }
 }
