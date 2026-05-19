@@ -12,11 +12,12 @@ import java.util.ArrayList;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "EventsApp.db";
-    private static final int DATABASE_VERSION = 3;
+    private static final int DATABASE_VERSION = 4;
 
     public static final String TABLE_USERS = "users";
     public static final String TABLE_EVENTS = "events";
     public static final String TABLE_ATTENDANCE = "attendance";
+    public static final String TABLE_RATINGS = "ratings";
 
     public static final String USER_ID = "id";
     public static final String USER_USERNAME = "username";
@@ -43,6 +44,11 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     public static final String STATUS_INTERESTED = "ZAINTERESOVAN";
     public static final String STATUS_ATTENDING = "PRISUSTVUJE";
+
+    public static final String RATING_ID = "id";
+    public static final String RATING_USER_ID = "userId";
+    public static final String RATING_EVENT_ID = "eventId";
+    public static final String RATING_VALUE = "rating";
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -94,15 +100,28 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         "UNIQUE(" + ATTENDANCE_USER_ID + ", " + ATTENDANCE_EVENT_ID + ")" +
                         ");";
 
+        String createRatingsTable =
+                "CREATE TABLE " + TABLE_RATINGS + " (" +
+                        RATING_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                        RATING_USER_ID + " INTEGER NOT NULL, " +
+                        RATING_EVENT_ID + " INTEGER NOT NULL, " +
+                        RATING_VALUE + " INTEGER NOT NULL CHECK(" + RATING_VALUE + " BETWEEN 1 AND 5), " +
+                        "FOREIGN KEY(" + RATING_USER_ID + ") REFERENCES " + TABLE_USERS + "(" + USER_ID + "), " +
+                        "FOREIGN KEY(" + RATING_EVENT_ID + ") REFERENCES " + TABLE_EVENTS + "(" + EVENT_ID + "), " +
+                        "UNIQUE(" + RATING_USER_ID + ", " + RATING_EVENT_ID + ")" +
+                        ");";
+
         db.execSQL(createUsersTable);
         db.execSQL(createEventsTable);
         db.execSQL(createAttendanceTable);
+        db.execSQL(createRatingsTable);
 
         insertDefaultEvents(db);
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        db.execSQL("DROP TABLE IF EXISTS " + TABLE_RATINGS);
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_ATTENDANCE);
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_EVENTS);
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_USERS);
@@ -455,8 +474,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         Event event = null;
 
-        if (cursor != null && cursor.moveToFirst()) {
-            event = cursorToEvent(cursor);
+        if (cursor != null) {
+            if (cursor.moveToFirst()) {
+                event = cursorToEvent(cursor);
+            }
             cursor.close();
         }
 
@@ -478,8 +499,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         Event event = null;
 
-        if (cursor != null && cursor.moveToFirst()) {
-            event = cursorToEvent(cursor);
+        if (cursor != null) {
+            if (cursor.moveToFirst()) {
+                event = cursorToEvent(cursor);
+            }
             cursor.close();
         }
 
@@ -531,8 +554,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         String status = null;
 
-        if (cursor != null && cursor.moveToFirst()) {
-            status = cursor.getString(cursor.getColumnIndexOrThrow(ATTENDANCE_STATUS));
+        if (cursor != null) {
+            if (cursor.moveToFirst()) {
+                status = cursor.getString(cursor.getColumnIndexOrThrow(ATTENDANCE_STATUS));
+            }
             cursor.close();
         }
 
@@ -611,17 +636,15 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 }
             }
 
-            if (event.isPromoted()) {
-                ContentValues eventValues = new ContentValues();
-                eventValues.put(EVENT_ATTENDING_COUNT, event.getAttendingCount() + 1);
+            ContentValues eventValues = new ContentValues();
+            eventValues.put(EVENT_ATTENDING_COUNT, event.getAttendingCount() + 1);
 
-                db.update(
-                        TABLE_EVENTS,
-                        eventValues,
-                        EVENT_ID + " = ?",
-                        new String[]{String.valueOf(eventId)}
-                );
-            }
+            db.update(
+                    TABLE_EVENTS,
+                    eventValues,
+                    EVENT_ID + " = ?",
+                    new String[]{String.valueOf(eventId)}
+            );
 
             db.setTransactionSuccessful();
             return 1;
@@ -662,6 +685,95 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
 
         return events;
+    }
+
+    public boolean hasUserRatedEvent(int userId, int eventId) {
+        SQLiteDatabase db = getReadableDatabase();
+
+        Cursor cursor = db.query(
+                TABLE_RATINGS,
+                new String[]{RATING_ID},
+                RATING_USER_ID + " = ? AND " + RATING_EVENT_ID + " = ?",
+                new String[]{String.valueOf(userId), String.valueOf(eventId)},
+                null,
+                null,
+                null
+        );
+
+        boolean hasRated = false;
+
+        if (cursor != null) {
+            hasRated = cursor.moveToFirst();
+            cursor.close();
+        }
+
+        return hasRated;
+    }
+
+    public int rateEvent(int userId, int eventId, int rating) {
+        if (userId == -1 || eventId == -1 || rating < 1 || rating > 5) {
+            return -1;
+        }
+
+        if (hasUserRatedEvent(userId, eventId)) {
+            return 0;
+        }
+
+        SQLiteDatabase db = getWritableDatabase();
+
+        db.beginTransaction();
+
+        try {
+            ContentValues values = new ContentValues();
+            values.put(RATING_USER_ID, userId);
+            values.put(RATING_EVENT_ID, eventId);
+            values.put(RATING_VALUE, rating);
+
+            long insertResult = db.insert(TABLE_RATINGS, null, values);
+
+            if (insertResult == -1) {
+                return -1;
+            }
+
+            updateEventRatingData(db, eventId);
+
+            db.setTransactionSuccessful();
+            return 1;
+
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    private void updateEventRatingData(SQLiteDatabase db, int eventId) {
+        Cursor cursor = db.rawQuery(
+                "SELECT AVG(" + RATING_VALUE + "), COUNT(" + RATING_VALUE + ") " +
+                        "FROM " + TABLE_RATINGS +
+                        " WHERE " + RATING_EVENT_ID + " = ?",
+                new String[]{String.valueOf(eventId)}
+        );
+
+        double averageRating = 0;
+        int ratingCount = 0;
+
+        if (cursor != null) {
+            if (cursor.moveToFirst()) {
+                averageRating = cursor.getDouble(0);
+                ratingCount = cursor.getInt(1);
+            }
+            cursor.close();
+        }
+
+        ContentValues values = new ContentValues();
+        values.put(EVENT_AVERAGE_RATING, averageRating);
+        values.put(EVENT_RATING_COUNT, ratingCount);
+
+        db.update(
+                TABLE_EVENTS,
+                values,
+                EVENT_ID + " = ?",
+                new String[]{String.valueOf(eventId)}
+        );
     }
 
     public boolean registerUser(String username, String email, String password) {
@@ -724,8 +836,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         int userId = -1;
 
-        if (cursor != null && cursor.moveToFirst()) {
-            userId = cursor.getInt(cursor.getColumnIndexOrThrow(USER_ID));
+        if (cursor != null) {
+            if (cursor.moveToFirst()) {
+                userId = cursor.getInt(cursor.getColumnIndexOrThrow(USER_ID));
+            }
             cursor.close();
         }
 
@@ -747,8 +861,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         String email = "";
 
-        if (cursor != null && cursor.moveToFirst()) {
-            email = cursor.getString(cursor.getColumnIndexOrThrow(USER_EMAIL));
+        if (cursor != null) {
+            if (cursor.moveToFirst()) {
+                email = cursor.getString(cursor.getColumnIndexOrThrow(USER_EMAIL));
+            }
             cursor.close();
         }
 

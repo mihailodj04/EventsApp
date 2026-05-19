@@ -4,14 +4,17 @@ import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
-import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 public class RatingActivity extends AppCompatActivity {
 
     private Event event;
+    private DatabaseHelper databaseHelper;
+
     private int selectedRating = 0;
+    private int userId;
+    private int eventId;
 
     private TextView btnStar1;
     private TextView btnStar2;
@@ -24,6 +27,8 @@ public class RatingActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_rating);
 
+        databaseHelper = new DatabaseHelper(this);
+
         TextView txtRatingEventName = findViewById(R.id.txtRatingEventName);
 
         btnStar1 = findViewById(R.id.btnStar1);
@@ -34,8 +39,18 @@ public class RatingActivity extends AppCompatActivity {
 
         Button btnConfirmRating = findViewById(R.id.btnConfirmRating);
 
+        userId = getIntent().getIntExtra("userId", -1);
+        eventId = getIntent().getIntExtra("eventId", -1);
         String eventName = getIntent().getStringExtra("eventName");
-        event = AppData.findByName(eventName);
+
+        if (eventId != -1) {
+            event = databaseHelper.getEventById(eventId);
+        } else {
+            event = databaseHelper.getEventByName(eventName);
+            if (event != null) {
+                eventId = event.getId();
+            }
+        }
 
         if (event == null) {
             Toast.makeText(this, "Dogadjaj nije pronadjen", Toast.LENGTH_SHORT).show();
@@ -57,21 +72,26 @@ public class RatingActivity extends AppCompatActivity {
                 return;
             }
 
-            event.addRating(selectedRating);
+            int result = databaseHelper.rateEvent(userId, eventId, selectedRating);
 
-            Toast.makeText(this, "Ocena je sacuvana.", Toast.LENGTH_SHORT).show();
-            finish();
+            if (result == 1) {
+                Toast.makeText(this, "Ocena je sacuvana.", Toast.LENGTH_SHORT).show();
+                finish();
+            } else if (result == 0) {
+                Toast.makeText(this, "Vec ste ocenili ovaj dogadjaj.", Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(this, "Greska pri cuvanju ocene.", Toast.LENGTH_SHORT).show();
+            }
         });
     }
 
     private void selectRating(int rating) {
         selectedRating = rating;
 
-            btnStar1.setTextColor(getColor(rating >= 1 ? R.color.star_active : R.color.star_inactive));
-            btnStar2.setTextColor(getColor(rating >= 2 ? R.color.star_active : R.color.star_inactive));
-            btnStar3.setTextColor(getColor(rating >= 3 ? R.color.star_active : R.color.star_inactive));
-            btnStar4.setTextColor(getColor(rating >= 4 ? R.color.star_active : R.color.star_inactive));
-            btnStar5.setTextColor(getColor(rating >= 5 ? R.color.star_active : R.color.star_inactive));
-
+        btnStar1.setTextColor(getColor(rating >= 1 ? R.color.star_active : R.color.star_inactive));
+        btnStar2.setTextColor(getColor(rating >= 2 ? R.color.star_active : R.color.star_inactive));
+        btnStar3.setTextColor(getColor(rating >= 3 ? R.color.star_active : R.color.star_inactive));
+        btnStar4.setTextColor(getColor(rating >= 4 ? R.color.star_active : R.color.star_inactive));
+        btnStar5.setTextColor(getColor(rating >= 5 ? R.color.star_active : R.color.star_inactive));
     }
 }
