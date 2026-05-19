@@ -54,6 +54,24 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
     }
 
+    private String getEventOrderByDate() {
+        return EVENT_PROMOTED + " DESC, " +
+                "substr(" + EVENT_DATE_TIME + ", 7, 4) || " +
+                "substr(" + EVENT_DATE_TIME + ", 4, 2) || " +
+                "substr(" + EVENT_DATE_TIME + ", 1, 2) || " +
+                "substr(" + EVENT_DATE_TIME + ", 12, 2) || " +
+                "substr(" + EVENT_DATE_TIME + ", 15, 2) DESC";
+    }
+
+    private String getEventOrderByDateWithAlias(String alias) {
+        return alias + "." + EVENT_PROMOTED + " DESC, " +
+                "substr(" + alias + "." + EVENT_DATE_TIME + ", 7, 4) || " +
+                "substr(" + alias + "." + EVENT_DATE_TIME + ", 4, 2) || " +
+                "substr(" + alias + "." + EVENT_DATE_TIME + ", 1, 2) || " +
+                "substr(" + alias + "." + EVENT_DATE_TIME + ", 12, 2) || " +
+                "substr(" + alias + "." + EVENT_DATE_TIME + ", 15, 2) DESC";
+    }
+
     @Override
     public void onConfigure(SQLiteDatabase db) {
         super.onConfigure(db);
@@ -396,7 +414,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 null,
                 null,
                 null,
-                EVENT_PROMOTED + " DESC, " + EVENT_ID + " ASC"
+                getEventOrderByDate()
         );
 
         if (cursor != null) {
@@ -420,7 +438,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 new String[]{category},
                 null,
                 null,
-                EVENT_PROMOTED + " DESC, " + EVENT_ID + " ASC"
+                getEventOrderByDate()
         );
 
         if (cursor != null) {
@@ -670,7 +688,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 "SELECT e.* FROM " + TABLE_EVENTS + " e " +
                         "INNER JOIN " + TABLE_ATTENDANCE + " a ON e." + EVENT_ID + " = a." + ATTENDANCE_EVENT_ID + " " +
                         "WHERE a." + ATTENDANCE_USER_ID + " = ? AND a." + ATTENDANCE_STATUS + " = ? " +
-                        "ORDER BY e." + EVENT_PROMOTED + " DESC, e." + EVENT_ID + " ASC";
+                        "ORDER BY " + getEventOrderByDateWithAlias("e");
 
         Cursor cursor = db.rawQuery(
                 query,

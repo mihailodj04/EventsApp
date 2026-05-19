@@ -16,8 +16,8 @@
         android:layout_height="wrap_content"
         android:text="@string/app_name"
         android:textSize="20sp"
-        android:textColor="#FFFFFF"
-        android:background="#6200EE"
+        android:textColor="@color/white"
+        android:background="@color/purple"
         android:paddingStart="25dp"
         android:paddingEnd="25dp"
         android:padding="18dp"/>
