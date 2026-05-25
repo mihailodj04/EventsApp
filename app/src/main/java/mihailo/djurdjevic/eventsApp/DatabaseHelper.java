@@ -12,7 +12,7 @@ import java.util.ArrayList;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "EventsApp.db";
-    private static final int DATABASE_VERSION = 4;
+    private static final int DATABASE_VERSION = 5;
 
     public static final String TABLE_USERS = "users";
     public static final String TABLE_EVENTS = "events";
@@ -24,7 +24,11 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String USER_EMAIL = "email";
     public static final String USER_PASSWORD = "lozinka";
 
+    public static final String USER_SERVER_ID = "serverId";
+    public static final String USER_IS_ADMIN = "isAdmin";
+
     public static final String EVENT_ID = "id";
+    public static final String EVENT_SERVER_ID = "serverId";
     public static final String EVENT_NAME = "naziv";
     public static final String EVENT_DESCRIPTION = "opis";
     public static final String EVENT_LOCATION = "lokacija";
@@ -83,14 +87,17 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         String createUsersTable =
                 "CREATE TABLE " + TABLE_USERS + " (" +
                         USER_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                        USER_SERVER_ID + " TEXT UNIQUE, " +
                         USER_USERNAME + " TEXT UNIQUE NOT NULL, " +
                         USER_EMAIL + " TEXT UNIQUE NOT NULL, " +
-                        USER_PASSWORD + " TEXT NOT NULL" +
+                        USER_PASSWORD + " TEXT NOT NULL, " +
+                        USER_IS_ADMIN + " INTEGER DEFAULT 0 CHECK(" + USER_IS_ADMIN + " IN (0, 1))" +
                         ");";
 
         String createEventsTable =
                 "CREATE TABLE " + TABLE_EVENTS + " (" +
                         EVENT_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                        EVENT_SERVER_ID + " TEXT UNIQUE, " +
                         EVENT_NAME + " TEXT NOT NULL, " +
                         EVENT_DESCRIPTION + " TEXT, " +
                         EVENT_LOCATION + " TEXT NOT NULL, " +
@@ -147,7 +154,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     private void insertDefaultEvents(SQLiteDatabase db) {
-        insertEventInternal(db, "EXIT Festival",
+        insertEventInternal(db,null, "EXIT Festival",
                 "Najveci muzicki festival u regionu sa brojnim domacim i stranim izvodjacima.",
                 "Petrovaradin, Novi Sad",
                 "15.07.2026 18:00",
@@ -159,7 +166,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 0,
                 0);
 
-        insertEventInternal(db, "Neon Party",
+        insertEventInternal(db,null, "Neon Party",
                 "Velika nocna zurka sa DJ programom i specijalnim svetlosnim efektima.",
                 "Stark Arena, Beograd",
                 "10.06.2026 22:00",
@@ -171,7 +178,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 0,
                 0);
 
-        insertEventInternal(db, "Balkan Music Fest",
+        insertEventInternal(db,null, "Balkan Music Fest",
                 "Specijalni festival popularne muzike sa vise bina.",
                 "Usce, Beograd",
                 "21.08.2026 17:00",
@@ -183,7 +190,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 0,
                 0);
 
-        insertEventInternal(db, "Beer Fest",
+        insertEventInternal(db,null, "Beer Fest",
                 "Festival piva, muzike i dobre atmosfere.",
                 "Usce, Beograd",
                 "12.08.2026 16:00",
@@ -195,7 +202,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 0,
                 0);
 
-        insertEventInternal(db, "Hamlet",
+        insertEventInternal(db,null, "Hamlet",
                 "Pozorisna predstava po cuvenom Sekspirovom delu.",
                 "JDP, Beograd",
                 "01.03.2025 19:30",
@@ -207,7 +214,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 0,
                 0);
 
-        insertEventInternal(db, "Filharmonija",
+        insertEventInternal(db,null, "Filharmonija",
                 "Koncert klasicne muzike u izvodjenju Beogradske filharmonije.",
                 "Kolarac, Beograd",
                 "11.06.2026 19:00",
@@ -219,7 +226,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 0,
                 0);
 
-        insertEventInternal(db, "Stand Up Night",
+        insertEventInternal(db,null, "Stand Up Night",
                 "Vece stand-up komedije sa poznatim komicarima.",
                 "Dom omladine, Beograd",
                 "20.05.2026 20:00",
@@ -231,7 +238,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 0,
                 0);
 
-        insertEventInternal(db, "Art Expo",
+        insertEventInternal(db,null, "Art Expo",
                 "Izlozba savremene umetnosti i fotografije.",
                 "Galerija Matice srpske, Novi Sad",
                 "05.09.2026 12:00",
@@ -243,7 +250,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 0,
                 0);
 
-        insertEventInternal(db, "Rock Concert",
+        insertEventInternal(db,null, "Rock Concert",
                 "Koncert domacih rock bendova.",
                 "Hala sportova, Pancevo",
                 "25.06.2026 21:00",
@@ -255,7 +262,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 0,
                 0);
 
-        insertEventInternal(db, "Retro Party",
+        insertEventInternal(db,null, "Retro Party",
                 "Zurke sa hitovima osamdesetih i devedesetih.",
                 "Klub Fest, Zemun",
                 "18.05.2026 22:00",
@@ -267,7 +274,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 0,
                 0);
 
-        insertEventInternal(db, "Museum Night",
+        insertEventInternal(db,null, "Museum Night",
                 "Noc muzeja sa specijalnim vodjenim turama.",
                 "Narodni muzej, Beograd",
                 "02.02.2025 18:00",
@@ -279,7 +286,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 0,
                 0);
 
-        insertEventInternal(db, "Jazz Evening",
+        insertEventInternal(db,null, "Jazz Evening",
                 "Vece jazz muzike u intimnoj atmosferi.",
                 "Jazz Basta, Beograd",
                 "30.04.2025 20:30",
@@ -291,7 +298,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 0,
                 0);
 
-        insertEventInternal(db, "Food Festival",
+        insertEventInternal(db,null, "Food Festival",
                 "Festival hrane sa domacim i internacionalnim specijalitetima.",
                 "Kej, Novi Sad",
                 "19.07.2026 13:00",
@@ -303,7 +310,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 0,
                 0);
 
-        insertEventInternal(db, "Comedy Show",
+        insertEventInternal(db,null, "Comedy Show",
                 "Pozorisno-komicni program za sve generacije.",
                 "Pozoriste na Terazijama, Beograd",
                 "28.03.2025 20:00",
@@ -315,7 +322,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 0,
                 0);
 
-        insertEventInternal(db, "Tech Exhibition",
+        insertEventInternal(db,null, "Tech Exhibition",
                 "Izlozba novih tehnologija i uredjaja.",
                 "Sajam, Beograd",
                 "22.09.2026 10:00",
@@ -327,7 +334,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 0,
                 0);
 
-        insertEventInternal(db, "Summer Party",
+        insertEventInternal(db,null, "Summer Party",
                 "Letnja zurka na otvorenom.",
                 "Ada Ciganlija, Beograd",
                 "01.07.2026 21:00",
@@ -339,7 +346,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 0,
                 0);
 
-        insertEventInternal(db, "Acoustic Night",
+        insertEventInternal(db,null, "Acoustic Night",
                 "Akusticni koncert mladih izvodjaca.",
                 "KC Grad, Beograd",
                 "17.10.2026 20:00",
@@ -351,7 +358,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 0,
                 0);
 
-        insertEventInternal(db, "Street Art Expo",
+        insertEventInternal(db,null, "Street Art Expo",
                 "Izlozba ulicne umetnosti i grafita.",
                 "Dorcol Platz, Beograd",
                 "14.01.2025 14:00",
@@ -364,11 +371,12 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 0);
     }
 
-    private long insertEventInternal(SQLiteDatabase db, String name, String description, String location,
+    private long insertEventInternal(SQLiteDatabase db, String serverId, String name, String description, String location,
                                      String dateTime, String category, int imageResId, boolean promoted,
                                      int capacity, int attendingCount, double averageRating, int ratingCount) {
 
         ContentValues values = new ContentValues();
+        values.put(EVENT_SERVER_ID, serverId);
         values.put(EVENT_NAME, name);
         values.put(EVENT_DESCRIPTION, description);
         values.put(EVENT_LOCATION, location);
@@ -389,6 +397,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         return insertEventInternal(
                 db,
+                event.getServerId(),
                 event.getName(),
                 event.getDescription(),
                 event.getLocation(),
@@ -529,6 +538,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     private Event cursorToEvent(Cursor cursor) {
         int id = cursor.getInt(cursor.getColumnIndexOrThrow(EVENT_ID));
+        String serverId = cursor.getString(cursor.getColumnIndexOrThrow(EVENT_SERVER_ID));
         String name = cursor.getString(cursor.getColumnIndexOrThrow(EVENT_NAME));
         String description = cursor.getString(cursor.getColumnIndexOrThrow(EVENT_DESCRIPTION));
         String location = cursor.getString(cursor.getColumnIndexOrThrow(EVENT_LOCATION));
@@ -543,6 +553,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         return new Event(
                 id,
+                serverId,
                 name,
                 description,
                 location,
@@ -887,6 +898,54 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
 
         return email;
+    }
+    public String getUserServerId(String username) {
+        SQLiteDatabase db = getReadableDatabase();
+
+        Cursor cursor = db.query(
+                TABLE_USERS,
+                new String[]{USER_SERVER_ID},
+                USER_USERNAME + " = ?",
+                new String[]{username},
+                null,
+                null,
+                null
+        );
+
+        String serverId = null;
+
+        if (cursor != null) {
+            if (cursor.moveToFirst()) {
+                serverId = cursor.getString(cursor.getColumnIndexOrThrow(USER_SERVER_ID));
+            }
+            cursor.close();
+        }
+
+        return serverId;
+    }
+    public boolean isUserAdmin(String username) {
+        SQLiteDatabase db = getReadableDatabase();
+
+        Cursor cursor = db.query(
+                TABLE_USERS,
+                new String[]{USER_IS_ADMIN},
+                USER_USERNAME + " = ?",
+                new String[]{username},
+                null,
+                null,
+                null
+        );
+
+        boolean isAdmin = false;
+
+        if (cursor != null) {
+            if (cursor.moveToFirst()) {
+                isAdmin = cursor.getInt(cursor.getColumnIndexOrThrow(USER_IS_ADMIN)) == 1;
+            }
+            cursor.close();
+        }
+
+        return isAdmin;
     }
 
     public boolean changePassword(String username, String currentPassword, String newPassword) {

@@ -8,6 +8,7 @@ import java.util.Locale;
 public class Event {
 
     private int id;
+    private String serverId;
     private String name;
     private String description;
     private String location;
@@ -20,10 +21,29 @@ public class Event {
     private double averageRating;
     private int ratingCount;
 
+    public Event(int id, String serverId, String name, String description, String location, String dateTime,
+                 String category, int imageResId, boolean promoted, int capacity,
+                 int attendingCount, double averageRating, int ratingCount) {
+        this.id = id;
+        this.serverId = serverId;
+        this.name = name;
+        this.description = description;
+        this.location = location;
+        this.dateTime = dateTime;
+        this.category = category;
+        this.imageResId = imageResId;
+        this.promoted = promoted;
+        this.capacity = capacity;
+        this.attendingCount = attendingCount;
+        this.averageRating = averageRating;
+        this.ratingCount = ratingCount;
+    }
+
     public Event(int id, String name, String description, String location, String dateTime,
                  String category, int imageResId, boolean promoted, int capacity,
                  int attendingCount, double averageRating, int ratingCount) {
         this.id = id;
+        this.serverId = null;
         this.name = name;
         this.description = description;
         this.location = location;
@@ -41,6 +61,7 @@ public class Event {
                  String category, int imageResId, boolean promoted, int capacity,
                  int attendingCount, double averageRating, int ratingCount) {
         this.id = -1;
+        this.serverId = null;
         this.name = name;
         this.description = description;
         this.location = location;
@@ -57,6 +78,7 @@ public class Event {
     public Event(String name, String description, String location, String dateTime,
                  String category, int imageResId) {
         this.id = -1;
+        this.serverId = null;
         this.name = name;
         this.description = description;
         this.location = location;
@@ -95,6 +117,10 @@ public class Event {
 
     public int getId() {
         return id;
+    }
+
+    public String getServerId() {
+        return serverId;
     }
 
     public String getName() {
@@ -143,6 +169,10 @@ public class Event {
 
     public void setId(int id) {
         this.id = id;
+    }
+
+    public void setServerId(String serverId) {
+        this.serverId = serverId;
     }
 
     public void setAttendingCount(int attendingCount) {
