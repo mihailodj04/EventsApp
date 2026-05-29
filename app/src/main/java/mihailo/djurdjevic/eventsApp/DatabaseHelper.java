@@ -823,6 +823,42 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         return result != -1;
     }
+    public boolean registerUserFromServer(String serverId, String username, String email, String password, boolean isAdmin) {
+        if (TextUtils.isEmpty(serverId) || TextUtils.isEmpty(username) || TextUtils.isEmpty(email) || TextUtils.isEmpty(password)) {
+            return false;
+        }
+
+        SQLiteDatabase db = getWritableDatabase();
+
+        String hashedPassword = PasswordHasher.hashPassword(password);
+
+        ContentValues values = new ContentValues();
+        values.put(USER_SERVER_ID, serverId);
+        values.put(USER_USERNAME, username);
+        values.put(USER_EMAIL, email);
+        values.put(USER_PASSWORD, hashedPassword);
+        values.put(USER_IS_ADMIN, isAdmin ? 1 : 0);
+
+        long result = db.insertWithOnConflict(
+                TABLE_USERS,
+                null,
+                values,
+                SQLiteDatabase.CONFLICT_IGNORE
+        );
+
+        if (result != -1) {
+            return true;
+        }
+
+        int updatedRows = db.update(
+                TABLE_USERS,
+                values,
+                USER_USERNAME + " = ?",
+                new String[]{username}
+        );
+
+        return updatedRows > 0;
+    }
 
     public boolean loginUser(String username, String password) {
         SQLiteDatabase db = getReadableDatabase();

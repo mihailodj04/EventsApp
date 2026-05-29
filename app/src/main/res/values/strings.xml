@@ -57,6 +57,8 @@
     <string name="kapacitet">Kapacitet</string>
     <string name="kreiraj_event">KREIRAJ EVENT</string>
     <string name="exhibition">EXHIBITION</string>
+    <string name="admin_korisnik">Admin korisnik</string>
     <color name="star_active">#FFC107</color>
     <color name="star_inactive">#BDBDBD</color>
+
 </resources>

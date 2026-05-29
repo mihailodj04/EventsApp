@@ -74,6 +74,13 @@
             android:inputType="textPassword"
             android:autofillHints="password" />
     </LinearLayout>
+    <CheckBox
+        android:id="@+id/cbRegisterAdmin"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:text="@string/admin_korisnik" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnRegister"
