@@ -1,11 +1,14 @@
 package mihailo.djurdjevic.eventsApp;
 
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+
+import org.json.JSONObject;
 
 public class RatingActivity extends AppCompatActivity {
 
@@ -15,6 +18,7 @@ public class RatingActivity extends AppCompatActivity {
     private int selectedRating = 0;
     private int userId;
     private int eventId;
+    private String serverUserId;
 
     private TextView btnStar1;
     private TextView btnStar2;
@@ -40,6 +44,7 @@ public class RatingActivity extends AppCompatActivity {
         Button btnConfirmRating = findViewById(R.id.btnConfirmRating);
 
         userId = getIntent().getIntExtra("userId", -1);
+        serverUserId = getIntent().getStringExtra("serverUserId");
         eventId = getIntent().getIntExtra("eventId", -1);
         String eventName = getIntent().getStringExtra("eventName");
 
@@ -72,16 +77,73 @@ public class RatingActivity extends AppCompatActivity {
                 return;
             }
 
-            int result = databaseHelper.rateEvent(userId, eventId, selectedRating);
-
-            if (result == 1) {
-                Toast.makeText(this, "Ocena je sacuvana.", Toast.LENGTH_SHORT).show();
-                finish();
-            } else if (result == 0) {
-                Toast.makeText(this, "Vec ste ocenili ovaj dogadjaj.", Toast.LENGTH_SHORT).show();
-            } else {
-                Toast.makeText(this, "Greska pri cuvanju ocene.", Toast.LENGTH_SHORT).show();
+            if (TextUtils.isEmpty(serverUserId)) {
+                Toast.makeText(this, "Nedostaje server ID korisnika.", Toast.LENGTH_SHORT).show();
+                return;
             }
+
+            if (TextUtils.isEmpty(event.getServerId())) {
+                Toast.makeText(this, "Ovaj dogadjaj nema server ID.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            if (databaseHelper.hasUserRatedEvent(userId, eventId)) {
+                Toast.makeText(this, "Vec ste ocenili ovaj dogadjaj.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            btnConfirmRating.setEnabled(false);
+
+            new Thread(() -> {
+                try {
+                    JSONObject requestBody = new JSONObject();
+                    requestBody.put("userId", serverUserId);
+                    requestBody.put("eventId", event.getServerId());
+                    requestBody.put("rating", selectedRating);
+
+                    JSONObject response = ApiClient.postJson("/ratings", requestBody);
+
+                    Event updatedEvent = new Event(
+                            event.getId(),
+                            response.getString("_id"),
+                            response.getString("name"),
+                            response.optString("description", ""),
+                            response.getString("location"),
+                            response.getString("eventTime"),
+                            response.getString("category"),
+                            event.getImageResId(),
+                            response.optBoolean("promoted", false),
+                            response.optInt("capacity", 0),
+                            response.optInt("numberOfAttendees", 0),
+                            response.optDouble("avgRating", 0),
+                            response.optInt("numberOfRatings", 0)
+                    );
+
+                    databaseHelper.saveEventFromServer(updatedEvent);
+                    databaseHelper.saveRatingFromServer(userId, eventId, selectedRating);
+
+                    runOnUiThread(() -> {
+                        btnConfirmRating.setEnabled(true);
+                        Toast.makeText(this, "Ocena je sacuvana.", Toast.LENGTH_SHORT).show();
+                        finish();
+                    });
+
+                } catch (Exception e) {
+                    e.printStackTrace();
+
+                    runOnUiThread(() -> {
+                        btnConfirmRating.setEnabled(true);
+
+                        String message = e.getMessage();
+
+                        if (message != null && message.contains("already rated")) {
+                            Toast.makeText(this, "Vec ste ocenili ovaj dogadjaj.", Toast.LENGTH_SHORT).show();
+                        } else {
+                            Toast.makeText(this, "Greska pri cuvanju ocene.", Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                }
+            }).start();
         });
     }
 
