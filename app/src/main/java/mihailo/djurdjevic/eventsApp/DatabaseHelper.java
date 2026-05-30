@@ -572,6 +572,62 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         return event;
     }
+    public Event getEventByServerId(String serverId) {
+        if (TextUtils.isEmpty(serverId)) {
+            return null;
+        }
+
+        SQLiteDatabase db = getReadableDatabase();
+
+        Cursor cursor = db.query(
+                TABLE_EVENTS,
+                null,
+                EVENT_SERVER_ID + " = ?",
+                new String[]{serverId},
+                null,
+                null,
+                null
+        );
+
+        Event event = null;
+
+        if (cursor != null) {
+            if (cursor.moveToFirst()) {
+                event = cursorToEvent(cursor);
+            }
+            cursor.close();
+        }
+
+        return event;
+    }
+
+    public boolean saveAttendanceFromServer(int userId, int eventId, String status) {
+        if (userId == -1 || eventId == -1 || TextUtils.isEmpty(status)) {
+            return false;
+        }
+
+        SQLiteDatabase db = getWritableDatabase();
+
+        ContentValues values = new ContentValues();
+        values.put(ATTENDANCE_USER_ID, userId);
+        values.put(ATTENDANCE_EVENT_ID, eventId);
+        values.put(ATTENDANCE_STATUS, status);
+
+        int updatedRows = db.update(
+                TABLE_ATTENDANCE,
+                values,
+                ATTENDANCE_USER_ID + " = ? AND " + ATTENDANCE_EVENT_ID + " = ?",
+                new String[]{String.valueOf(userId), String.valueOf(eventId)}
+        );
+
+        if (updatedRows > 0) {
+            return true;
+        }
+
+        long insertResult = db.insert(TABLE_ATTENDANCE, null, values);
+
+        return insertResult != -1;
+    }
 
     private Event cursorToEvent(Cursor cursor) {
         int id = cursor.getInt(cursor.getColumnIndexOrThrow(EVENT_ID));
