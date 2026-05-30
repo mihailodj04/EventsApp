@@ -10,6 +10,8 @@ import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.Toast;
 
+import org.json.JSONObject;
+
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -29,12 +31,22 @@ public class CreateEventActivity extends AppCompatActivity {
 
     private DatabaseHelper databaseHelper;
 
+    private boolean isAdmin;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_create_event);
 
         databaseHelper = new DatabaseHelper(this);
+
+        isAdmin = getIntent().getBooleanExtra("isAdmin", false);
+
+        if (!isAdmin) {
+            Toast.makeText(this, "Samo admin korisnik moze da kreira dogadjaj.", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
 
         etEventName = findViewById(R.id.etEventName);
         etEventDescription = findViewById(R.id.etEventDescription);
@@ -73,10 +85,10 @@ public class CreateEventActivity extends AppCompatActivity {
             }
         });
 
-        btnCreateEvent.setOnClickListener(v -> createEvent());
+        btnCreateEvent.setOnClickListener(v -> createEvent(btnCreateEvent));
     }
 
-    private void createEvent() {
+    private void createEvent(Button btnCreateEvent) {
         String name = etEventName.getText().toString().trim();
         String description = etEventDescription.getText().toString().trim();
         String location = etEventLocation.getText().toString().trim();
@@ -99,17 +111,16 @@ public class CreateEventActivity extends AppCompatActivity {
             return;
         }
 
-        Event newEvent;
+        boolean promoted = cbPromoted.isChecked();
+        int capacity = 0;
 
-        if (cbPromoted.isChecked()) {
+        if (promoted) {
             String capacityText = etCapacity.getText().toString().trim();
 
             if (TextUtils.isEmpty(capacityText)) {
                 Toast.makeText(this, "Unesite ispravan kapacitet.", Toast.LENGTH_SHORT).show();
                 return;
             }
-
-            int capacity;
 
             try {
                 capacity = Integer.parseInt(capacityText);
@@ -122,36 +133,62 @@ public class CreateEventActivity extends AppCompatActivity {
                 Toast.makeText(this, "Unesite ispravan kapacitet.", Toast.LENGTH_SHORT).show();
                 return;
             }
-
-            newEvent = EventFactory.createPromotedEvent(
-                    name,
-                    description,
-                    location,
-                    dateTime,
-                    category,
-                    R.drawable.ic_launcher_foreground,
-                    capacity
-            );
-
-        } else {
-            newEvent = EventFactory.createRegularEvent(
-                    name,
-                    description,
-                    location,
-                    dateTime,
-                    category,
-                    R.drawable.ic_launcher_foreground
-            );
         }
 
-        long result = databaseHelper.insertEvent(newEvent);
+        btnCreateEvent.setEnabled(false);
 
-        if (result != -1) {
-            Toast.makeText(this, "Dogadjaj uspesno kreiran.", Toast.LENGTH_SHORT).show();
-            finish();
-        } else {
-            Toast.makeText(this, "Greska pri kreiranju dogadjaja.", Toast.LENGTH_SHORT).show();
-        }
+        int finalCapacity = capacity;
+
+        new Thread(() -> {
+            try {
+                JSONObject requestBody = new JSONObject();
+                requestBody.put("name", name);
+                requestBody.put("description", description);
+                requestBody.put("location", location);
+                requestBody.put("eventTime", dateTime);
+                requestBody.put("category", category);
+                requestBody.put("promoted", promoted);
+                requestBody.put("capacity", finalCapacity);
+
+                JSONObject response = ApiClient.postJson("/events", requestBody);
+
+                Event serverEvent = new Event(
+                        -1,
+                        response.getString("_id"),
+                        response.getString("name"),
+                        response.optString("description", ""),
+                        response.getString("location"),
+                        response.getString("eventTime"),
+                        response.getString("category"),
+                        R.drawable.ic_launcher_foreground,
+                        response.optBoolean("promoted", false),
+                        response.optInt("capacity", 0),
+                        response.optInt("numberOfAttendees", 0),
+                        response.optDouble("avgRating", 0),
+                        response.optInt("numberOfRatings", 0)
+                );
+
+                long result = databaseHelper.saveEventFromServer(serverEvent);
+
+                if (result == -1) {
+                    throw new Exception("Local database save failed.");
+                }
+
+                runOnUiThread(() -> {
+                    btnCreateEvent.setEnabled(true);
+                    Toast.makeText(this, "Dogadjaj uspesno kreiran.", Toast.LENGTH_SHORT).show();
+                    finish();
+                });
+
+            } catch (Exception e) {
+                e.printStackTrace();
+
+                runOnUiThread(() -> {
+                    btnCreateEvent.setEnabled(true);
+                    Toast.makeText(this, "Greska pri kreiranju dogadjaja.", Toast.LENGTH_LONG).show();
+                });
+            }
+        }).start();
     }
 
     private boolean isValidDateTimeFormat(String dateTime) {
