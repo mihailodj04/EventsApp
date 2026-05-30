@@ -10,6 +10,10 @@ import androidx.fragment.app.Fragment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
 
 public class EventsFragment extends Fragment {
 
@@ -61,6 +65,7 @@ public class EventsFragment extends Fragment {
 
         adapter = new EventAdapter(requireActivity(), databaseHelper.getAllEvents());
         listEvents.setAdapter(adapter);
+        loadEventsFromServer();
 
         listEvents.setOnItemClickListener((parent, view1, position, id) -> {
             Event selectedEvent = (Event) adapter.getItem(position);
@@ -121,5 +126,57 @@ public class EventsFragment extends Fragment {
         if (adapter != null && databaseHelper != null) {
             adapter.setEvents(databaseHelper.getAllEvents());
         }
+    }
+    private void loadEventsFromServer() {
+        new Thread(() -> {
+            try {
+                JSONArray response = ApiClient.getJsonArray("/events");
+
+                for (int i = 0; i < response.length(); i++) {
+                    JSONObject obj = response.getJSONObject(i);
+
+                    Event event = new Event(
+                            -1,
+                            obj.getString("_id"),
+                            obj.getString("name"),
+                            obj.optString("description", ""),
+                            obj.getString("location"),
+                            obj.getString("eventTime"),
+                            obj.getString("category"),
+                            R.drawable.ic_launcher_foreground,
+                            obj.optBoolean("promoted", false),
+                            obj.optInt("capacity", 0),
+                            obj.optInt("numberOfAttendees", 0),
+                            obj.optDouble("avgRating", 0),
+                            obj.optInt("numberOfRatings", 0)
+                    );
+
+                    databaseHelper.saveEventFromServer(event);
+                }
+
+                if (!isAdded()) {
+                    return;
+                }
+
+                requireActivity().runOnUiThread(() -> {
+                    if (adapter != null) {
+                        adapter.setEvents(databaseHelper.getAllEvents());
+                    }
+                });
+
+            } catch (Exception e) {
+                e.printStackTrace();
+
+                if (!isAdded()) {
+                    return;
+                }
+
+                requireActivity().runOnUiThread(() -> {
+                    if (adapter != null) {
+                        adapter.setEvents(databaseHelper.getAllEvents());
+                    }
+                });
+            }
+        }).start();
     }
 }

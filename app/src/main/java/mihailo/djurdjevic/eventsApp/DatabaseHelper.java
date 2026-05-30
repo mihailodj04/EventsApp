@@ -411,6 +411,43 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 event.getRatingCount()
         );
     }
+    public long saveEventFromServer(Event event) {
+        SQLiteDatabase db = getWritableDatabase();
+
+        ContentValues values = new ContentValues();
+        values.put(EVENT_SERVER_ID, event.getServerId());
+        values.put(EVENT_NAME, event.getName());
+        values.put(EVENT_DESCRIPTION, event.getDescription());
+        values.put(EVENT_LOCATION, event.getLocation());
+        values.put(EVENT_DATE_TIME, event.getDateTime());
+        values.put(EVENT_CATEGORY, event.getCategory());
+        values.put(EVENT_IMAGE_RES_ID, event.getImageResId());
+        values.put(EVENT_PROMOTED, event.isPromoted() ? 1 : 0);
+        values.put(EVENT_CAPACITY, event.getCapacity());
+        values.put(EVENT_ATTENDING_COUNT, event.getAttendingCount());
+        values.put(EVENT_AVERAGE_RATING, event.getAverageRating());
+        values.put(EVENT_RATING_COUNT, event.getRatingCount());
+
+        long insertResult = db.insertWithOnConflict(
+                TABLE_EVENTS,
+                null,
+                values,
+                SQLiteDatabase.CONFLICT_IGNORE
+        );
+
+        if (insertResult != -1) {
+            return insertResult;
+        }
+
+        int updatedRows = db.update(
+                TABLE_EVENTS,
+                values,
+                EVENT_SERVER_ID + " = ?",
+                new String[]{event.getServerId()}
+        );
+
+        return updatedRows;
+    }
 
     public ArrayList<Event> getAllEvents() {
         ArrayList<Event> events = new ArrayList<>();
