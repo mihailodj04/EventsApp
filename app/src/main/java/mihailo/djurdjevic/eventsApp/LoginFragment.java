@@ -9,6 +9,8 @@ import android.widget.Toast;
 
 import androidx.fragment.app.Fragment;
 
+import org.json.JSONObject;
+
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -40,22 +42,68 @@ public class LoginFragment extends Fragment {
                 return;
             }
 
-            boolean loginSuccess = databaseHelper.loginUser(username, password);
+            btnLogin.setEnabled(false);
 
-            if (loginSuccess) {
-                String email = databaseHelper.getUserEmail(username);
-                int userId = databaseHelper.getUserId(username);
+            new Thread(() -> {
+                try {
+                    JSONObject requestBody = new JSONObject();
+                    requestBody.put("username", username);
+                    requestBody.put("password", password);
 
-                Intent intent = new Intent(getActivity(), EventsActivity.class);
-                Bundle bundle = new Bundle();
-                bundle.putInt("userId", userId);
-                bundle.putString("username", username);
-                bundle.putString("email", email);
-                intent.putExtras(bundle);
-                startActivity(intent);
-            } else {
-                Toast.makeText(getActivity(), "Invalid username or password", Toast.LENGTH_SHORT).show();
-            }
+                    JSONObject response = ApiClient.postJson("/login", requestBody);
+
+                    String serverId = response.getString("_id");
+                    String responseUsername = response.getString("username");
+                    String responseEmail = response.getString("email");
+                    boolean responseIsAdmin = response.optBoolean("isAdmin", false);
+
+                    boolean localSaveSuccess = databaseHelper.saveUserFromServer(
+                            serverId,
+                            responseUsername,
+                            responseEmail,
+                            password,
+                            responseIsAdmin
+                    );
+
+                    if (!localSaveSuccess) {
+                        throw new Exception("Local database save failed.");
+                    }
+
+                    int userId = databaseHelper.getUserId(responseUsername);
+
+                    if (!isAdded()) {
+                        return;
+                    }
+
+                    requireActivity().runOnUiThread(() -> {
+                        btnLogin.setEnabled(true);
+
+                        Intent intent = new Intent(getActivity(), EventsActivity.class);
+                        Bundle bundle = new Bundle();
+
+                        bundle.putInt("userId", userId);
+                        bundle.putString("serverUserId", serverId);
+                        bundle.putString("username", responseUsername);
+                        bundle.putString("email", responseEmail);
+                        bundle.putBoolean("isAdmin", responseIsAdmin);
+
+                        intent.putExtras(bundle);
+                        startActivity(intent);
+                    });
+
+                } catch (Exception e) {
+                    e.printStackTrace();
+
+                    if (!isAdded()) {
+                        return;
+                    }
+
+                    requireActivity().runOnUiThread(() -> {
+                        btnLogin.setEnabled(true);
+                        Toast.makeText(getActivity(), "Invalid username or password", Toast.LENGTH_SHORT).show();
+                    });
+                }
+            }).start();
         });
 
         return view;
