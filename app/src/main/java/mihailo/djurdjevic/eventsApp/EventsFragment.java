@@ -17,8 +17,10 @@ public class EventsFragment extends Fragment {
     private DatabaseHelper databaseHelper;
 
     private int userId;
+    private String serverUserId;
     private String username;
     private String email;
+    private boolean isAdmin;
 
     public EventsFragment() {
         // Required empty public constructor
@@ -35,8 +37,10 @@ public class EventsFragment extends Fragment {
         Bundle args = getArguments();
         if (args != null) {
             userId = args.getInt("userId", -1);
+            serverUserId = args.getString("serverUserId");
             username = args.getString("username");
             email = args.getString("email");
+            isAdmin = args.getBoolean("isAdmin", false);
         }
 
         ListView listEvents = view.findViewById(R.id.listEvents);
@@ -49,6 +53,12 @@ public class EventsFragment extends Fragment {
         Button btnExhibition = view.findViewById(R.id.btnExhibition);
         Button btnAddEvent = view.findViewById(R.id.btnAddEvent);
 
+        if (isAdmin) {
+            btnAddEvent.setVisibility(View.VISIBLE);
+        } else {
+            btnAddEvent.setVisibility(View.GONE);
+        }
+
         adapter = new EventAdapter(requireActivity(), databaseHelper.getAllEvents());
         listEvents.setAdapter(adapter);
 
@@ -57,10 +67,13 @@ public class EventsFragment extends Fragment {
 
             Intent intent = new Intent(requireActivity(), EventDetailsActivity.class);
             intent.putExtra("eventId", selectedEvent.getId());
+            intent.putExtra("serverEventId", selectedEvent.getServerId());
             intent.putExtra("eventName", selectedEvent.getName());
             intent.putExtra("userId", userId);
+            intent.putExtra("serverUserId", serverUserId);
             intent.putExtra("username", username);
             intent.putExtra("email", email);
+            intent.putExtra("isAdmin", isAdmin);
             startActivity(intent);
         });
 
@@ -91,8 +104,10 @@ public class EventsFragment extends Fragment {
         btnAddEvent.setOnClickListener(v -> {
             Intent intent = new Intent(requireActivity(), CreateEventActivity.class);
             intent.putExtra("userId", userId);
+            intent.putExtra("serverUserId", serverUserId);
             intent.putExtra("username", username);
             intent.putExtra("email", email);
+            intent.putExtra("isAdmin", isAdmin);
             startActivity(intent);
         });
 

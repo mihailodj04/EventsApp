@@ -9,8 +9,10 @@ import androidx.appcompat.app.AppCompatActivity;
 public class EventsActivity extends AppCompatActivity {
 
     private int userId;
+    private String serverUserId;
     private String username;
     private String email;
+    private boolean isAdmin;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -26,49 +28,29 @@ public class EventsActivity extends AppCompatActivity {
 
         if (bundle != null) {
             userId = bundle.getInt("userId", -1);
+            serverUserId = bundle.getString("serverUserId");
             username = bundle.getString("username");
             email = bundle.getString("email");
+            isAdmin = bundle.getBoolean("isAdmin", false);
 
             if (username != null) {
                 tvUsername.setText(username);
             }
         }
 
-        EventsFragment eventsFragment = new EventsFragment();
+        openEventsFragment();
 
-        Bundle eventsBundle = new Bundle();
-        eventsBundle.putInt("userId", userId);
-        eventsBundle.putString("username", username);
-        eventsBundle.putString("email", email);
-        eventsFragment.setArguments(eventsBundle);
-
-        getSupportFragmentManager()
-                .beginTransaction()
-                .replace(R.id.eventsFragmentContainer, eventsFragment)
-                .commit();
-
-        btnEvents.setOnClickListener(v -> {
-            EventsFragment newEventsFragment = new EventsFragment();
-
-            Bundle fragmentBundle = new Bundle();
-            fragmentBundle.putInt("userId", userId);
-            fragmentBundle.putString("username", username);
-            fragmentBundle.putString("email", email);
-            newEventsFragment.setArguments(fragmentBundle);
-
-            getSupportFragmentManager()
-                    .beginTransaction()
-                    .replace(R.id.eventsFragmentContainer, newEventsFragment)
-                    .commit();
-        });
+        btnEvents.setOnClickListener(v -> openEventsFragment());
 
         btnMyEvents.setOnClickListener(v -> {
             MyEventsFragment myEventsFragment = new MyEventsFragment();
 
             Bundle fragmentBundle = new Bundle();
             fragmentBundle.putInt("userId", userId);
+            fragmentBundle.putString("serverUserId", serverUserId);
             fragmentBundle.putString("username", username);
             fragmentBundle.putString("email", email);
+            fragmentBundle.putBoolean("isAdmin", isAdmin);
 
             myEventsFragment.setArguments(fragmentBundle);
 
@@ -77,5 +59,23 @@ public class EventsActivity extends AppCompatActivity {
                     .replace(R.id.eventsFragmentContainer, myEventsFragment)
                     .commit();
         });
+    }
+
+    private void openEventsFragment() {
+        EventsFragment eventsFragment = new EventsFragment();
+
+        Bundle eventsBundle = new Bundle();
+        eventsBundle.putInt("userId", userId);
+        eventsBundle.putString("serverUserId", serverUserId);
+        eventsBundle.putString("username", username);
+        eventsBundle.putString("email", email);
+        eventsBundle.putBoolean("isAdmin", isAdmin);
+
+        eventsFragment.setArguments(eventsBundle);
+
+        getSupportFragmentManager()
+                .beginTransaction()
+                .replace(R.id.eventsFragmentContainer, eventsFragment)
+                .commit();
     }
 }
