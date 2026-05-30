@@ -8,6 +8,8 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import org.json.JSONObject;
+
 public class PasswordActivity extends AppCompatActivity {
 
     private String username;
@@ -43,14 +45,57 @@ public class PasswordActivity extends AppCompatActivity {
                 return;
             }
 
-            boolean changed = databaseHelper.changePassword(username, currentPassword, newPassword);
+            btnSavePassword.setEnabled(false);
 
-            if (changed) {
-                Toast.makeText(PasswordActivity.this, getString(R.string.password_changed_success), Toast.LENGTH_SHORT).show();
-                finish();
-            } else {
-                Toast.makeText(PasswordActivity.this, "Incorrect current password", Toast.LENGTH_SHORT).show();
-            }
+            new Thread(() -> {
+                try {
+                    JSONObject requestBody = new JSONObject();
+                    requestBody.put("username", username);
+                    requestBody.put("oldPassword", currentPassword);
+                    requestBody.put("newPassword", newPassword);
+
+                    JSONObject response = ApiClient.putJson("/password", requestBody);
+
+                    String serverId = response.getString("_id");
+                    String responseUsername = response.getString("username");
+                    String responseEmail = response.getString("email");
+                    boolean responseIsAdmin = response.optBoolean("isAdmin", false);
+
+                    boolean localSaveSuccess = databaseHelper.saveUserFromServer(
+                            serverId,
+                            responseUsername,
+                            responseEmail,
+                            newPassword,
+                            responseIsAdmin
+                    );
+
+                    if (!localSaveSuccess) {
+                        throw new Exception("Local database save failed.");
+                    }
+
+                    runOnUiThread(() -> {
+                        btnSavePassword.setEnabled(true);
+                        Toast.makeText(
+                                PasswordActivity.this,
+                                getString(R.string.password_changed_success),
+                                Toast.LENGTH_SHORT
+                        ).show();
+                        finish();
+                    });
+
+                } catch (Exception e) {
+                    e.printStackTrace();
+
+                    runOnUiThread(() -> {
+                        btnSavePassword.setEnabled(true);
+                        Toast.makeText(
+                                PasswordActivity.this,
+                                "Incorrect current password",
+                                Toast.LENGTH_SHORT
+                        ).show();
+                    });
+                }
+            }).start();
         });
     }
 }
