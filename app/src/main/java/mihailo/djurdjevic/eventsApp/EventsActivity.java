@@ -23,6 +23,7 @@ public class EventsActivity extends AppCompatActivity {
         TextView tvUsername = findViewById(R.id.tvUsername);
         Button btnEvents = findViewById(R.id.btnEvents);
         Button btnMyEvents = findViewById(R.id.btnMyEvents);
+        Button btnFriends = findViewById(R.id.btnFriends);
 
         Bundle bundle = getIntent().getExtras();
 
@@ -42,40 +43,48 @@ public class EventsActivity extends AppCompatActivity {
 
         btnEvents.setOnClickListener(v -> openEventsFragment());
 
-        btnMyEvents.setOnClickListener(v -> {
-            MyEventsFragment myEventsFragment = new MyEventsFragment();
+        btnMyEvents.setOnClickListener(v -> openMyEventsFragment());
 
-            Bundle fragmentBundle = new Bundle();
-            fragmentBundle.putInt("userId", userId);
-            fragmentBundle.putString("serverUserId", serverUserId);
-            fragmentBundle.putString("username", username);
-            fragmentBundle.putString("email", email);
-            fragmentBundle.putBoolean("isAdmin", isAdmin);
+        btnFriends.setOnClickListener(v -> openFriendsFragment());
+    }
 
-            myEventsFragment.setArguments(fragmentBundle);
-
-            getSupportFragmentManager()
-                    .beginTransaction()
-                    .replace(R.id.eventsFragmentContainer, myEventsFragment)
-                    .commit();
-        });
+    private Bundle createUserBundle() {
+        Bundle bundle = new Bundle();
+        bundle.putInt("userId", userId);
+        bundle.putString("serverUserId", serverUserId);
+        bundle.putString("username", username);
+        bundle.putString("email", email);
+        bundle.putBoolean("isAdmin", isAdmin);
+        return bundle;
     }
 
     private void openEventsFragment() {
         EventsFragment eventsFragment = new EventsFragment();
-
-        Bundle eventsBundle = new Bundle();
-        eventsBundle.putInt("userId", userId);
-        eventsBundle.putString("serverUserId", serverUserId);
-        eventsBundle.putString("username", username);
-        eventsBundle.putString("email", email);
-        eventsBundle.putBoolean("isAdmin", isAdmin);
-
-        eventsFragment.setArguments(eventsBundle);
+        eventsFragment.setArguments(createUserBundle());
 
         getSupportFragmentManager()
                 .beginTransaction()
                 .replace(R.id.eventsFragmentContainer, eventsFragment)
+                .commit();
+    }
+
+    private void openMyEventsFragment() {
+        MyEventsFragment myEventsFragment = new MyEventsFragment();
+        myEventsFragment.setArguments(createUserBundle());
+
+        getSupportFragmentManager()
+                .beginTransaction()
+                .replace(R.id.eventsFragmentContainer, myEventsFragment)
+                .commit();
+    }
+
+    private void openFriendsFragment() {
+        FriendsFragment friendsFragment = new FriendsFragment();
+        friendsFragment.setArguments(createUserBundle());
+
+        getSupportFragmentManager()
+                .beginTransaction()
+                .replace(R.id.eventsFragmentContainer, friendsFragment)
                 .commit();
     }
 }
