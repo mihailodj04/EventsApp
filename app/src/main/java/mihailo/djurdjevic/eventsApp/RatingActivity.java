@@ -64,6 +64,15 @@ public class RatingActivity extends AppCompatActivity {
         }
 
         txtRatingEventName.setText(event.getName());
+        int existingRating = databaseHelper.getUserRatingForEvent(userId, eventId);
+
+        if (existingRating > 0) {
+            selectedRating = existingRating;
+            selectRating(existingRating);
+
+            btnConfirmRating.setEnabled(false);
+            btnConfirmRating.setText("Vec ste ocenili");
+        }
 
         btnStar1.setOnClickListener(v -> selectRating(1));
         btnStar2.setOnClickListener(v -> selectRating(2));

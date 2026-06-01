@@ -831,6 +831,30 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         return hasRated;
     }
+    public int getUserRatingForEvent(int userId, int eventId) {
+        SQLiteDatabase db = getReadableDatabase();
+
+        Cursor cursor = db.query(
+                TABLE_RATINGS,
+                new String[]{RATING_VALUE},
+                RATING_USER_ID + " = ? AND " + RATING_EVENT_ID + " = ?",
+                new String[]{String.valueOf(userId), String.valueOf(eventId)},
+                null,
+                null,
+                null
+        );
+
+        int rating = 0;
+
+        if (cursor != null) {
+            if (cursor.moveToFirst()) {
+                rating = cursor.getInt(cursor.getColumnIndexOrThrow(RATING_VALUE));
+            }
+            cursor.close();
+        }
+
+        return rating;
+    }
     public boolean saveRatingFromServer(int userId, int eventId, int rating) {
         if (userId == -1 || eventId == -1 || rating < 1 || rating > 5) {
             return false;
