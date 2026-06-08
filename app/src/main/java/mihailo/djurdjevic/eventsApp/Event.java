@@ -20,10 +20,13 @@ public class Event {
     private int attendingCount;
     private double averageRating;
     private int ratingCount;
+    private boolean exclusive;
+    private long exclusiveUntil;
 
     public Event(int id, String serverId, String name, String description, String location, String dateTime,
                  String category, int imageResId, boolean promoted, int capacity,
-                 int attendingCount, double averageRating, int ratingCount) {
+                 int attendingCount, double averageRating, int ratingCount,
+                 boolean exclusive, long exclusiveUntil) {
         this.id = id;
         this.serverId = serverId;
         this.name = name;
@@ -37,59 +40,35 @@ public class Event {
         this.attendingCount = attendingCount;
         this.averageRating = averageRating;
         this.ratingCount = ratingCount;
+        this.exclusive = exclusive;
+        this.exclusiveUntil = exclusiveUntil;
+    }
+
+    public Event(int id, String serverId, String name, String description, String location, String dateTime,
+                 String category, int imageResId, boolean promoted, int capacity,
+                 int attendingCount, double averageRating, int ratingCount) {
+        this(id, serverId, name, description, location, dateTime, category, imageResId,
+                promoted, capacity, attendingCount, averageRating, ratingCount, false, 0);
     }
 
     public Event(int id, String name, String description, String location, String dateTime,
                  String category, int imageResId, boolean promoted, int capacity,
                  int attendingCount, double averageRating, int ratingCount) {
-        this.id = id;
-        this.serverId = null;
-        this.name = name;
-        this.description = description;
-        this.location = location;
-        this.dateTime = dateTime;
-        this.category = category;
-        this.imageResId = imageResId;
-        this.promoted = promoted;
-        this.capacity = capacity;
-        this.attendingCount = attendingCount;
-        this.averageRating = averageRating;
-        this.ratingCount = ratingCount;
+        this(id, null, name, description, location, dateTime, category, imageResId,
+                promoted, capacity, attendingCount, averageRating, ratingCount, false, 0);
     }
 
     public Event(String name, String description, String location, String dateTime,
                  String category, int imageResId, boolean promoted, int capacity,
                  int attendingCount, double averageRating, int ratingCount) {
-        this.id = -1;
-        this.serverId = null;
-        this.name = name;
-        this.description = description;
-        this.location = location;
-        this.dateTime = dateTime;
-        this.category = category;
-        this.imageResId = imageResId;
-        this.promoted = promoted;
-        this.capacity = capacity;
-        this.attendingCount = attendingCount;
-        this.averageRating = averageRating;
-        this.ratingCount = ratingCount;
+        this(-1, null, name, description, location, dateTime, category, imageResId,
+                promoted, capacity, attendingCount, averageRating, ratingCount, false, 0);
     }
 
     public Event(String name, String description, String location, String dateTime,
                  String category, int imageResId) {
-        this.id = -1;
-        this.serverId = null;
-        this.name = name;
-        this.description = description;
-        this.location = location;
-        this.dateTime = dateTime;
-        this.category = category;
-        this.imageResId = imageResId;
-        this.promoted = false;
-        this.capacity = 0;
-        this.attendingCount = 0;
-        this.averageRating = 0;
-        this.ratingCount = 0;
+        this(-1, null, name, description, location, dateTime, category, imageResId,
+                false, 0, 0, 0, 0, false, 0);
     }
 
     public boolean isPast() {
@@ -113,6 +92,10 @@ public class Event {
 
     public int getFreePlaces() {
         return capacity - attendingCount;
+    }
+
+    public boolean isExclusiveWindowOpen() {
+        return exclusive && exclusiveUntil > System.currentTimeMillis();
     }
 
     public int getId() {
@@ -167,6 +150,14 @@ public class Event {
         return ratingCount;
     }
 
+    public boolean isExclusive() {
+        return exclusive;
+    }
+
+    public long getExclusiveUntil() {
+        return exclusiveUntil;
+    }
+
     public void setId(int id) {
         this.id = id;
     }
@@ -177,5 +168,13 @@ public class Event {
 
     public void setAttendingCount(int attendingCount) {
         this.attendingCount = attendingCount;
+    }
+
+    public void setExclusive(boolean exclusive) {
+        this.exclusive = exclusive;
+    }
+
+    public void setExclusiveUntil(long exclusiveUntil) {
+        this.exclusiveUntil = exclusiveUntil;
     }
 }

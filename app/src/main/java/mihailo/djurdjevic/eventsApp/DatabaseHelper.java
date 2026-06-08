@@ -12,7 +12,7 @@ import java.util.ArrayList;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "EventsApp.db";
-    private static final int DATABASE_VERSION = 5;
+    private static final int DATABASE_VERSION = 6;
 
     public static final String TABLE_USERS = "users";
     public static final String TABLE_EVENTS = "events";
@@ -40,6 +40,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String EVENT_ATTENDING_COUNT = "brojPrisutnih";
     public static final String EVENT_AVERAGE_RATING = "prosecnaOcena";
     public static final String EVENT_RATING_COUNT = "brojOcena";
+
+    public static final String EVENT_EXCLUSIVE = "isExclusive";
+    public static final String EVENT_EXCLUSIVE_UNTIL = "exclusiveUntil";
 
     public static final String ATTENDANCE_ID = "id";
     public static final String ATTENDANCE_USER_ID = "userId";
@@ -109,6 +112,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         EVENT_ATTENDING_COUNT + " INTEGER DEFAULT 0 CHECK(" + EVENT_ATTENDING_COUNT + " >= 0), " +
                         EVENT_AVERAGE_RATING + " REAL DEFAULT 0 CHECK(" + EVENT_AVERAGE_RATING + " BETWEEN 0 AND 5), " +
                         EVENT_RATING_COUNT + " INTEGER DEFAULT 0 CHECK(" + EVENT_RATING_COUNT + " >= 0), " +
+                        EVENT_EXCLUSIVE + " INTEGER DEFAULT 0 CHECK(" + EVENT_EXCLUSIVE + " IN (0, 1)), " +
+                        EVENT_EXCLUSIVE_UNTIL + " INTEGER DEFAULT 0, " +
                         "CHECK(" + EVENT_PROMOTED + " = 0 OR " + EVENT_CAPACITY + " > 0), " +
                         "CHECK(" + EVENT_PROMOTED + " = 0 OR " + EVENT_ATTENDING_COUNT + " <= " + EVENT_CAPACITY + ")" +
                         ");";
@@ -388,6 +393,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put(EVENT_ATTENDING_COUNT, attendingCount);
         values.put(EVENT_AVERAGE_RATING, averageRating);
         values.put(EVENT_RATING_COUNT, ratingCount);
+        values.put(EVENT_EXCLUSIVE, 0);
+        values.put(EVENT_EXCLUSIVE_UNTIL, 0);
+
 
         return db.insert(TABLE_EVENTS, null, values);
     }
@@ -427,6 +435,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put(EVENT_ATTENDING_COUNT, event.getAttendingCount());
         values.put(EVENT_AVERAGE_RATING, event.getAverageRating());
         values.put(EVENT_RATING_COUNT, event.getRatingCount());
+        values.put(EVENT_EXCLUSIVE, event.isExclusive() ? 1 : 0);
+        values.put(EVENT_EXCLUSIVE_UNTIL, event.getExclusiveUntil());
 
         long insertResult = db.insertWithOnConflict(
                 TABLE_EVENTS,
@@ -643,6 +653,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         int attendingCount = cursor.getInt(cursor.getColumnIndexOrThrow(EVENT_ATTENDING_COUNT));
         double averageRating = cursor.getDouble(cursor.getColumnIndexOrThrow(EVENT_AVERAGE_RATING));
         int ratingCount = cursor.getInt(cursor.getColumnIndexOrThrow(EVENT_RATING_COUNT));
+        boolean exclusive = cursor.getInt(cursor.getColumnIndexOrThrow(EVENT_EXCLUSIVE)) == 1;
+        long exclusiveUntil = cursor.getLong(cursor.getColumnIndexOrThrow(EVENT_EXCLUSIVE_UNTIL));
+
 
         return new Event(
                 id,
@@ -657,7 +670,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 capacity,
                 attendingCount,
                 averageRating,
-                ratingCount
+                ratingCount,
+                exclusive,
+                exclusiveUntil
         );
     }
 
