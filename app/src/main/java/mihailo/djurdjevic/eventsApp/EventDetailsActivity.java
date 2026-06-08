@@ -1,6 +1,8 @@
 package mihailo.djurdjevic.eventsApp;
 
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.TextUtils;
 import android.view.View;
 import android.widget.Button;
@@ -23,6 +25,23 @@ public class EventDetailsActivity extends AppCompatActivity {
     private String email;
 
     private TextView txtDetailsFreePlaces;
+    private TextView txtExclusiveInfo;
+    private Button btnAttending;
+
+    private Handler exclusiveHandler = new Handler(Looper.getMainLooper());
+
+    private final Runnable exclusiveRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (event != null && event.isExclusive()) {
+                setupExclusiveWindow();
+
+                if (isExclusiveRegistrationOpen()) {
+                    exclusiveHandler.postDelayed(this, 1000);
+                }
+            }
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,7 +59,8 @@ public class EventDetailsActivity extends AppCompatActivity {
         txtDetailsFreePlaces = findViewById(R.id.txtDetailsFreePlaces);
         TextView txtDetailsRating = findViewById(R.id.txtDetailsRating);
         Button btnInterested = findViewById(R.id.btnInterested);
-        Button btnAttending = findViewById(R.id.btnAttending);
+        btnAttending = findViewById(R.id.btnAttending);
+        txtExclusiveInfo = findViewById(R.id.txtExclusiveInfo);
 
         int eventId = getIntent().getIntExtra("eventId", -1);
         String eventName = getIntent().getStringExtra("eventName");
@@ -70,6 +90,8 @@ public class EventDetailsActivity extends AppCompatActivity {
         txtDetailsDescription.setText(event.getDescription());
 
         refreshFreePlaces();
+        setupExclusiveWindow();
+        startExclusiveCountdown();
 
         if (event.getRatingCount() == 0) {
             txtDetailsRating.setText("Jos uvek nema ocena");
@@ -92,12 +114,111 @@ public class EventDetailsActivity extends AppCompatActivity {
         });
 
         btnAttending.setOnClickListener(v -> {
+            if (event.isExclusive() && !isExclusiveRegistrationOpen()) {
+                Toast.makeText(
+                        this,
+                        "Prozor za prijavu na ekskluzivni dogadjaj je zatvoren.",
+                        Toast.LENGTH_SHORT
+                ).show();
+
+                setupExclusiveWindow();
+                return;
+            }
+
             sendAttendanceToServer(
                     DatabaseHelper.STATUS_ATTENDING,
                     btnInterested,
                     btnAttending
             );
         });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        if (event != null && btnAttending != null) {
+            setupExclusiveWindow();
+            startExclusiveCountdown();
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        exclusiveHandler.removeCallbacks(exclusiveRunnable);
+        super.onDestroy();
+    }
+
+    private void startExclusiveCountdown() {
+        exclusiveHandler.removeCallbacks(exclusiveRunnable);
+
+        if (event != null && event.isExclusive() && isExclusiveRegistrationOpen()) {
+            exclusiveHandler.postDelayed(exclusiveRunnable, 1000);
+        }
+    }
+
+    private void setupExclusiveWindow() {
+        if (!event.isExclusive()) {
+            if (txtExclusiveInfo != null) {
+                txtExclusiveInfo.setVisibility(View.GONE);
+            }
+
+            if (btnAttending != null) {
+                btnAttending.setEnabled(true);
+            }
+
+            return;
+        }
+
+        long expiresAt = event.getExclusiveUntil();
+
+        if (expiresAt == 0 && !TextUtils.isEmpty(event.getServerId())) {
+            expiresAt = ExclusiveEventPrefs.getExpiresAt(this);
+        }
+
+        long remainingMs = expiresAt - System.currentTimeMillis();
+
+        if (remainingMs > 0) {
+            long remainingSeconds = remainingMs / 1000;
+
+            if (txtExclusiveInfo != null) {
+                txtExclusiveInfo.setVisibility(View.VISIBLE);
+                txtExclusiveInfo.setText(
+                        "Ekskluzivni dogadjaj - prijava otvorena jos "
+                                + remainingSeconds
+                                + " sekundi."
+                );
+            }
+
+            if (btnAttending != null) {
+                btnAttending.setEnabled(true);
+            }
+        } else {
+            if (txtExclusiveInfo != null) {
+                txtExclusiveInfo.setVisibility(View.VISIBLE);
+                txtExclusiveInfo.setText(
+                        "Ekskluzivni dogadjaj - prozor za prijavu je zatvoren."
+                );
+            }
+
+            if (btnAttending != null) {
+                btnAttending.setEnabled(false);
+            }
+        }
+    }
+
+    private boolean isExclusiveRegistrationOpen() {
+        if (!event.isExclusive()) {
+            return true;
+        }
+
+        long expiresAt = event.getExclusiveUntil();
+
+        if (expiresAt == 0 && !TextUtils.isEmpty(event.getServerId())) {
+            expiresAt = ExclusiveEventPrefs.getExpiresAt(this);
+        }
+
+        return expiresAt > System.currentTimeMillis();
     }
 
     private void sendAttendanceToServer(String commitment, Button btnInterested, Button btnAttending) {
@@ -128,12 +249,17 @@ public class EventDetailsActivity extends AppCompatActivity {
 
                     runOnUiThread(() -> {
                         btnInterested.setEnabled(true);
-                        btnAttending.setEnabled(true);
+                        setupExclusiveWindow();
+                        startExclusiveCountdown();
 
                         if (added) {
                             Toast.makeText(this, "Dodat u zainteresovane.", Toast.LENGTH_SHORT).show();
                         } else {
-                            Toast.makeText(this, "Dogadjaj je vec u zainteresovanim ili prijavljenim.", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(
+                                    this,
+                                    "Dogadjaj je vec u zainteresovanim ili prijavljenim.",
+                                    Toast.LENGTH_SHORT
+                            ).show();
                         }
                     });
 
@@ -142,11 +268,15 @@ public class EventDetailsActivity extends AppCompatActivity {
 
                     runOnUiThread(() -> {
                         btnInterested.setEnabled(true);
-                        btnAttending.setEnabled(true);
+                        setupExclusiveWindow();
+                        startExclusiveCountdown();
 
                         if (result == 1) {
                             event = databaseHelper.getEventById(event.getId());
                             refreshFreePlaces();
+                            setupExclusiveWindow();
+                            startExclusiveCountdown();
+
                             Toast.makeText(this, "Prijavili ste se na dogadjaj.", Toast.LENGTH_SHORT).show();
                         } else if (result == 0) {
                             Toast.makeText(this, "Vec ste prijavljeni na ovaj dogadjaj.", Toast.LENGTH_SHORT).show();
@@ -163,7 +293,8 @@ public class EventDetailsActivity extends AppCompatActivity {
 
                 runOnUiThread(() -> {
                     btnInterested.setEnabled(true);
-                    btnAttending.setEnabled(true);
+                    setupExclusiveWindow();
+                    startExclusiveCountdown();
 
                     if (DatabaseHelper.STATUS_ATTENDING.equals(commitment)) {
                         Toast.makeText(this, "Greska pri prijavi na dogadjaj.", Toast.LENGTH_SHORT).show();

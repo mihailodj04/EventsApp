@@ -422,6 +422,19 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public long saveEventFromServer(Event event) {
         SQLiteDatabase db = getWritableDatabase();
 
+        Event existingEvent = getEventByServerId(event.getServerId());
+
+        boolean finalExclusive = event.isExclusive();
+        long finalExclusiveUntil = event.getExclusiveUntil();
+
+        if (existingEvent != null && existingEvent.isExclusive()) {
+            finalExclusive = true;
+
+            if (finalExclusiveUntil == 0) {
+                finalExclusiveUntil = existingEvent.getExclusiveUntil();
+            }
+        }
+
         ContentValues values = new ContentValues();
         values.put(EVENT_SERVER_ID, event.getServerId());
         values.put(EVENT_NAME, event.getName());
@@ -435,8 +448,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put(EVENT_ATTENDING_COUNT, event.getAttendingCount());
         values.put(EVENT_AVERAGE_RATING, event.getAverageRating());
         values.put(EVENT_RATING_COUNT, event.getRatingCount());
-        values.put(EVENT_EXCLUSIVE, event.isExclusive() ? 1 : 0);
-        values.put(EVENT_EXCLUSIVE_UNTIL, event.getExclusiveUntil());
+        values.put(EVENT_EXCLUSIVE, finalExclusive ? 1 : 0);
+        values.put(EVENT_EXCLUSIVE_UNTIL, finalExclusiveUntil);
 
         long insertResult = db.insertWithOnConflict(
                 TABLE_EVENTS,

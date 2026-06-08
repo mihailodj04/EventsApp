@@ -13,13 +13,13 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/app_name"
-        android:textSize="20sp"
-        android:textColor="@color/white"
         android:background="@color/purple"
         android:padding="18dp"
         android:paddingStart="25dp"
-        android:paddingEnd="25dp" />
+        android:paddingEnd="25dp"
+        android:text="@string/app_name"
+        android:textColor="@color/white"
+        android:textSize="20sp" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -68,27 +68,39 @@
             android:id="@+id/txtDetailsDescription"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:paddingTop="15dp"
             android:text="@string/description"
-            android:textSize="16sp"
-            android:paddingTop="15dp" />
+            android:textSize="16sp" />
 
         <TextView
             android:id="@+id/txtDetailsFreePlaces"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/slobodnih_mesta"
-            android:textSize="16sp"
             android:paddingTop="10dp"
+            android:text="@string/slobodnih_mesta"
             android:textColor="@color/zuta"
+            android:textSize="16sp"
             android:visibility="gone" />
 
         <TextView
             android:id="@+id/txtDetailsRating"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:paddingTop="10dp"
             android:text="@string/jos_uvek_nema_ocena"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/txtExclusiveInfo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:paddingTop="12dp"
+            android:paddingBottom="8dp"
+            android:textColor="@color/purple"
             android:textSize="16sp"
-            android:paddingTop="10dp" />
+            android:textStyle="bold"
+            android:visibility="gone" />
 
     </LinearLayout>
 
@@ -103,9 +115,9 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/interested"
+            android:textColor="@color/white"
             app:backgroundTint="@color/purple"
-            app:cornerRadius="8dp"
-            android:textColor="@color/white"/>
+            app:cornerRadius="8dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAttending"
@@ -113,9 +125,9 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/attending"
+            android:textColor="@color/white"
             app:backgroundTint="@color/purple"
-            app:cornerRadius="8dp"
-            android:textColor="@color/white"/>
+            app:cornerRadius="8dp" />
 
     </LinearLayout>
 
