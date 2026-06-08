@@ -3,6 +3,11 @@ package mihailo.djurdjevic.eventsApp;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.ServiceConnection;
+import android.os.IBinder;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -13,6 +18,8 @@ public class EventsActivity extends AppCompatActivity {
     private String username;
     private String email;
     private boolean isAdmin;
+    private ExclusiveEventService exclusiveEventService;
+    private boolean serviceBound = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,6 +47,9 @@ public class EventsActivity extends AppCompatActivity {
         }
 
         openEventsFragment();
+        Intent serviceIntent = new Intent(this, ExclusiveEventService.class);
+        startService(serviceIntent);
+        bindService(serviceIntent, serviceConnection, Context.BIND_AUTO_CREATE);
 
         btnEvents.setOnClickListener(v -> openEventsFragment());
 
@@ -47,6 +57,23 @@ public class EventsActivity extends AppCompatActivity {
 
         btnFriends.setOnClickListener(v -> openFriendsFragment());
     }
+    private final ServiceConnection serviceConnection = new ServiceConnection() {
+        @Override
+        public void onServiceConnected(ComponentName name, IBinder service) {
+            ExclusiveEventService.ExclusiveEventBinder binder =
+                    (ExclusiveEventService.ExclusiveEventBinder) service;
+
+            exclusiveEventService = binder.getService();
+            serviceBound = true;
+        }
+
+        @Override
+        public void onServiceDisconnected(ComponentName name) {
+            exclusiveEventService = null;
+            serviceBound = false;
+        }
+
+    };
 
     private Bundle createUserBundle() {
         Bundle bundle = new Bundle();
@@ -86,5 +113,14 @@ public class EventsActivity extends AppCompatActivity {
                 .beginTransaction()
                 .replace(R.id.eventsFragmentContainer, friendsFragment)
                 .commit();
+    }
+    @Override
+    protected void onDestroy() {
+        if (serviceBound) {
+            unbindService(serviceConnection);
+            serviceBound = false;
+        }
+
+        super.onDestroy();
     }
 }

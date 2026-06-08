@@ -36,6 +36,9 @@
         <activity
             android:name=".InterestedEventsActivity"
             android:exported="false" />
+        <service
+            android:name=".ExclusiveEventService"
+            android:exported="false" />
         <activity
             android:name=".EventsActivity"
             android:exported="false" />
