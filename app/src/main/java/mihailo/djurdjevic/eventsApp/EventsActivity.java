@@ -1,5 +1,8 @@
 package mihailo.djurdjevic.eventsApp;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
@@ -9,6 +12,8 @@ import android.content.Intent;
 import android.content.ServiceConnection;
 import android.os.IBinder;
 
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.appcompat.app.AppCompatActivity;
 
 public class EventsActivity extends AppCompatActivity {
@@ -47,10 +52,16 @@ public class EventsActivity extends AppCompatActivity {
         }
 
         openEventsFragment();
+        requestNotificationPermissionIfNeeded();
         Intent serviceIntent = new Intent(this, ExclusiveEventService.class);
+        serviceIntent.putExtra("userId", userId);
+        serviceIntent.putExtra("serverUserId", serverUserId);
+        serviceIntent.putExtra("username", username);
+        serviceIntent.putExtra("email", email);
+        serviceIntent.putExtra("isAdmin", isAdmin);
+
         startService(serviceIntent);
         bindService(serviceIntent, serviceConnection, Context.BIND_AUTO_CREATE);
-
         btnEvents.setOnClickListener(v -> openEventsFragment());
 
         btnMyEvents.setOnClickListener(v -> openMyEventsFragment());
@@ -122,5 +133,18 @@ public class EventsActivity extends AppCompatActivity {
         }
 
         super.onDestroy();
+    }
+    private void requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) {
+
+                ActivityCompat.requestPermissions(
+                        this,
+                        new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                        1001
+                );
+            }
+        }
     }
 }

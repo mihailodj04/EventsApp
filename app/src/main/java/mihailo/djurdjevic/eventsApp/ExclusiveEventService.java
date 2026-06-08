@@ -10,11 +10,19 @@ import org.json.JSONObject;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.os.Build;
+
+import androidx.core.app.NotificationCompat;
 
 public class ExclusiveEventService extends Service {
 
     public static final long TEST_EVENT_INTERVAL_MS = 60 * 1000;
     public static final long TEST_REGISTRATION_WINDOW_MS = 30 * 1000;
+    private static final String CHANNEL_ID = "exclusive_events_channel";
+    private static final int EXCLUSIVE_NOTIFICATION_ID = 2001;
 
     private final IBinder binder = new ExclusiveEventBinder();
 
@@ -25,6 +33,11 @@ public class ExclusiveEventService extends Service {
     private String currentExclusiveEventName = "";
     private String currentExclusiveServerId = "";
     private long currentExclusiveExpiresAt = 0;
+    private int userId = -1;
+    private String serverUserId;
+    private String username;
+    private String email;
+    private boolean isAdmin;
 
     public class ExclusiveEventBinder extends Binder {
         public ExclusiveEventService getService() {
@@ -37,10 +50,19 @@ public class ExclusiveEventService extends Service {
         super.onCreate();
         databaseHelper = new DatabaseHelper(this);
         running = true;
+        createNotificationChannel();
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent != null) {
+            userId = intent.getIntExtra("userId", -1);
+            serverUserId = intent.getStringExtra("serverUserId");
+            username = intent.getStringExtra("username");
+            email = intent.getStringExtra("email");
+            isAdmin = intent.getBooleanExtra("isAdmin", false);
+        }
+
         startExclusiveEventLoop();
         return START_STICKY;
     }
@@ -157,6 +179,7 @@ public class ExclusiveEventService extends Service {
         currentExclusiveEventName = exclusiveEvent.getName();
         currentExclusiveServerId = exclusiveEvent.getServerId();
         currentExclusiveExpiresAt = expiresAt;
+        showExclusiveEventNotification(exclusiveEvent, localId);
     }
 
     public String getCurrentExclusiveEventName() {
@@ -179,5 +202,58 @@ public class ExclusiveEventService extends Service {
         }
 
         return remainingMs / 1000;
+    }
+    private void createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel channel = new NotificationChannel(
+                    CHANNEL_ID,
+                    "Ekskluzivni događaji",
+                    NotificationManager.IMPORTANCE_HIGH
+            );
+
+            channel.setDescription("Notifikacije za nove ekskluzivne događaje");
+
+            NotificationManager notificationManager = getSystemService(NotificationManager.class);
+
+            if (notificationManager != null) {
+                notificationManager.createNotificationChannel(channel);
+            }
+        }
+    }
+
+    private void showExclusiveEventNotification(Event event, int localEventId) {
+        Intent intent = new Intent(this, EventDetailsActivity.class);
+        intent.putExtra("eventId", localEventId);
+        intent.putExtra("serverEventId", event.getServerId());
+        intent.putExtra("eventName", event.getName());
+        intent.putExtra("userId", userId);
+        intent.putExtra("serverUserId", serverUserId);
+        intent.putExtra("username", username);
+        intent.putExtra("email", email);
+        intent.putExtra("isAdmin", isAdmin);
+
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+
+        PendingIntent pendingIntent = PendingIntent.getActivity(
+                this,
+                0,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_launcher_foreground)
+                .setContentTitle("Novi ekskluzivni događaj")
+                .setContentText(event.getName() + " - imate 30 sekundi da se prijavite.")
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setAutoCancel(true)
+                .setContentIntent(pendingIntent);
+
+        NotificationManager notificationManager =
+                (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+
+        if (notificationManager != null) {
+            notificationManager.notify(EXCLUSIVE_NOTIFICATION_ID, builder.build());
+        }
     }
 }
