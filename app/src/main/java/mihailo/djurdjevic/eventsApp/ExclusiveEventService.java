@@ -60,14 +60,7 @@ public class ExclusiveEventService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        if (intent != null) {
-            userId = intent.getIntExtra("userId", -1);
-            serverUserId = intent.getStringExtra("serverUserId");
-            username = intent.getStringExtra("username");
-            email = intent.getStringExtra("email");
-            isAdmin = intent.getBooleanExtra("isAdmin", false);
-        }
-
+        readUserDataFromIntent(intent);
         startExclusiveEventLoop();
 
         return START_STICKY;
@@ -75,7 +68,9 @@ public class ExclusiveEventService extends Service {
 
     @Override
     public IBinder onBind(Intent intent) {
+        readUserDataFromIntent(intent);
         startExclusiveEventLoop();
+
         return binder;
     }
 
@@ -90,29 +85,36 @@ public class ExclusiveEventService extends Service {
         super.onDestroy();
     }
 
+    private void readUserDataFromIntent(Intent intent) {
+        if (intent == null) {
+            return;
+        }
+
+        userId = intent.getIntExtra("userId", userId);
+        serverUserId = intent.getStringExtra("serverUserId");
+        username = intent.getStringExtra("username");
+        email = intent.getStringExtra("email");
+        isAdmin = intent.getBooleanExtra("isAdmin", isAdmin);
+    }
+
     private void startExclusiveEventLoop() {
         if (serviceThread != null && serviceThread.isAlive()) {
             return;
         }
 
+        running = true;
+
         serviceThread = new Thread(() -> {
             while (running) {
                 try {
-                    createExclusiveEvent();
-
-                    long sleepAfterClosed = TEST_EVENT_INTERVAL_MS - TEST_REGISTRATION_WINDOW_MS;
-
-                    if (sleepAfterClosed > 0 && running) {
-                        Thread.sleep(sleepAfterClosed);
-                    }
-
+                    handleExclusiveEventState();
                 } catch (InterruptedException e) {
                     running = false;
                 } catch (Exception e) {
                     e.printStackTrace();
 
                     try {
-                        Thread.sleep(TEST_EVENT_INTERVAL_MS);
+                        Thread.sleep(5000);
                     } catch (InterruptedException interruptedException) {
                         running = false;
                     }
@@ -123,9 +125,52 @@ public class ExclusiveEventService extends Service {
         serviceThread.start();
     }
 
+    private void handleExclusiveEventState() throws Exception {
+        long now = System.currentTimeMillis();
+
+        int savedLocalId = ExclusiveEventPrefs.getLocalId(this);
+        String savedServerId = ExclusiveEventPrefs.getServerId(this);
+        long savedExpiresAt = ExclusiveEventPrefs.getExpiresAt(this);
+        long nextEventAt = ExclusiveEventPrefs.getNextEventAt(this);
+        boolean closedNotificationSent = ExclusiveEventPrefs.isClosedNotificationSent(this);
+
+        if (savedLocalId != -1 && savedExpiresAt > now) {
+            Event activeEvent = databaseHelper.getEventById(savedLocalId);
+
+            if (activeEvent != null) {
+                currentExclusiveEventName = activeEvent.getName();
+                currentExclusiveServerId = activeEvent.getServerId();
+                currentExclusiveExpiresAt = savedExpiresAt;
+
+                startNotificationCountdown(activeEvent, savedLocalId, savedExpiresAt);
+                return;
+            }
+        }
+
+        if (savedLocalId != -1 && savedExpiresAt > 0 && savedExpiresAt <= now) {
+            if (!closedNotificationSent) {
+                showRegistrationClosedNotification();
+                ExclusiveEventPrefs.setClosedNotificationSent(this, true);
+            }
+
+            if (nextEventAt > now) {
+                sleepUntil(nextEventAt);
+                return;
+            }
+        }
+
+        if (nextEventAt > now) {
+            sleepUntil(nextEventAt);
+            return;
+        }
+
+        createExclusiveEvent();
+    }
+
     private void createExclusiveEvent() throws Exception {
         long now = System.currentTimeMillis();
         long expiresAt = now + TEST_REGISTRATION_WINDOW_MS;
+        long nextEventAt = now + TEST_EVENT_INTERVAL_MS;
 
         String timestamp = new SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.getDefault())
                 .format(new Date(now));
@@ -181,6 +226,9 @@ public class ExclusiveEventService extends Service {
                 expiresAt
         );
 
+        ExclusiveEventPrefs.saveNextEventAt(this, nextEventAt);
+        ExclusiveEventPrefs.setClosedNotificationSent(this, false);
+
         currentExclusiveEventName = exclusiveEvent.getName();
         currentExclusiveServerId = exclusiveEvent.getServerId();
         currentExclusiveExpiresAt = expiresAt;
@@ -198,8 +246,17 @@ public class ExclusiveEventService extends Service {
             Thread.sleep(1000);
         }
 
-        if (running) {
+        if (running && !ExclusiveEventPrefs.isClosedNotificationSent(this)) {
             showRegistrationClosedNotification();
+            ExclusiveEventPrefs.setClosedNotificationSent(this, true);
+        }
+    }
+
+    private void sleepUntil(long targetTime) throws InterruptedException {
+        while (running && System.currentTimeMillis() < targetTime) {
+            long remainingMs = targetTime - System.currentTimeMillis();
+            long sleepTime = Math.min(remainingMs, 1000);
+            Thread.sleep(sleepTime);
         }
     }
 
